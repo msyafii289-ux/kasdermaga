@@ -104,7 +104,7 @@ async function loadCommunityData() {
 }
 function renderParticipants() {
   const rows = participants.filter(p => p.is_active !== false);
-  const list = rows.length ? rows.map((p,i) => `<div class="community-row"><span class="row-number">${i+1}</span><b>${esc(p.full_name)}</b>${isAdmin ? `<button class="edit-link danger-link" data-participant-delete="${esc(p.id)}">Hapus</button>` : ''}</div>`).join('') : '<div class="empty">Belum ada nama peserta yang dimasukkan.</div>';
+  const list = rows.length ? rows.map((p,i) => `<div class="community-row"><span class="row-number">${i+1}</span><b>${esc(p.full_name)}</b>${isAdmin ? `<button class="edit-link" data-participant-edit="${esc(p.id)}">Edit nama</button><button class="edit-link danger-link" data-participant-delete="${esc(p.id)}">Hapus</button>` : ''}</div>`).join('') : '<div class="empty">Belum ada nama peserta yang dimasukkan.</div>';
   show('Daftar Peserta', `${isAdmin ? `<form id="participantForm" class="inline-admin-form"><label>Nama peserta<input name="full_name" required maxlength="120" placeholder="Masukkan nama peserta"></label><button class="submit-button">Tambah Peserta</button><p class="form-note" id="participantMessage"></p></form>` : '<p class="muted">Daftar nama peserta tambangan.</p>'}<div class="community-list">${list}</div><p class="form-note">Jumlah peserta aktif: ${rows.length}</p>`);
   const form = $('#participantForm');
   if (form) form.onsubmit = async e => { e.preventDefault(); const btn=form.querySelector('button'); btn.disabled=true; const {error}=await db.from('participants').insert({full_name:form.full_name.value.trim(),is_active:true}); btn.disabled=false; if(error){$('#participantMessage').textContent='Gagal menyimpan: '+error.message;return;} await loadCommunityData(); renderParticipants(); };
@@ -604,7 +604,7 @@ $('#simpleBody').addEventListener('click', async e => {
   if(report){const reason=prompt('Alasan melaporkan postingan ini:');if(reason&&reason.trim().length>=3){const {error}=await db.from('forum_reports').insert({post_id:Number(report.dataset.forumReport),reason:reason.trim().slice(0,500)});alert(error?'Laporan gagal dikirim: '+error.message:'Laporan sudah dikirim ke admin.');}return;}
   const replyForm=e.target.closest('[data-forum-reply-form]');if(replyForm){return;}
 
-  const ed = e.target.closest('[data-edit]'), del = e.target.closest('[data-delete]'), approve = e.target.closest('[data-approve]'), hide = e.target.closest('[data-hide]'), pd = e.target.closest('[data-participant-delete]'), sd = e.target.closest('[data-schedule-delete]'), nd = e.target.closest('[data-notice-delete]'), ne = e.target.closest('[data-notice-edit]'), gd=e.target.closest('[data-gallery-delete]'), spd=e.target.closest('[data-sponsor-delete]'), pdel=e.target.closest('[data-purchase-delete]');
+  const ed = e.target.closest('[data-edit]'), del = e.target.closest('[data-delete]'), approve = e.target.closest('[data-approve]'), hide = e.target.closest('[data-hide]'), pe = e.target.closest('[data-participant-edit]'), pd = e.target.closest('[data-participant-delete]'), sd = e.target.closest('[data-schedule-delete]'), nd = e.target.closest('[data-notice-delete]'), ne = e.target.closest('[data-notice-edit]'), gd=e.target.closest('[data-gallery-delete]'), spd=e.target.closest('[data-sponsor-delete]'), pdel=e.target.closest('[data-purchase-delete]');
   const pinnedEdit = e.target.closest('[data-pinned-edit]');
   if (pinnedEdit && isAdmin) {
     const a = announcements.find(x => String(x.id) === String(pinnedEdit.dataset.pinnedEdit));
@@ -623,6 +623,19 @@ $('#simpleBody').addEventListener('click', async e => {
   if (del && isAdmin && confirm('Hapus transaksi ini?')) { const { error } = await db.from('transactions').delete().eq('id', del.dataset.delete); if (error) alert('Gagal menghapus: ' + error.message); else { await loadTransactions(); showTab('history'); } }
   if (approve && isAdmin) { const { error } = await db.from('comments').update({ status: 'approved' }).eq('id', approve.dataset.approve); if (error) alert(error.message); else renderComments(); }
   if (hide && isAdmin) { const { error } = await db.from('comments').update({ status: 'hidden' }).eq('id', hide.dataset.hide); if (error) alert(error.message); else renderComments(); }
+  if (pe && isAdmin) {
+    const participant = participants.find(p => String(p.id) === String(pe.dataset.participantEdit));
+    if (!participant) return;
+    const revisedName = prompt('Edit nama peserta:', participant.full_name || '');
+    if (revisedName === null) return;
+    const cleanName = revisedName.trim();
+    if (!cleanName) { alert('Nama peserta tidak boleh kosong.'); return; }
+    if (cleanName.length > 120) { alert('Nama maksimal 120 karakter.'); return; }
+    const { error } = await db.from('participants').update({ full_name: cleanName }).eq('id', participant.id);
+    if (error) alert('Gagal mengubah nama peserta: ' + error.message);
+    else { await loadCommunityData(); renderParticipants(); }
+    return;
+  }
   if (pd && isAdmin && confirm('Hapus peserta ini? Jadwal terkait mungkin perlu diperiksa.')) { const {error}=await db.from('participants').delete().eq('id',pd.dataset.participantDelete); if(error) alert('Gagal menghapus peserta: '+error.message); else { await loadCommunityData(); renderParticipants(); } }
   if (sd && isAdmin && confirm('Hapus jadwal giliran ini?')) { const {error}=await db.from('duty_schedule').delete().eq('id',sd.dataset.scheduleDelete); if(error) alert('Gagal menghapus jadwal: '+error.message); else { await loadCommunityData(); renderSchedule(); } }
   if (nd && isAdmin && confirm('Hapus pemberitahuan ini?')) { const {error}=await db.from('announcements').delete().eq('id',nd.dataset.noticeDelete); if(error) alert(error.message); else renderAnnouncements(); }
