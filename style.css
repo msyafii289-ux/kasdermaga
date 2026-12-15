@@ -518,3 +518,6 @@ button:disabled { opacity: .55; cursor: not-allowed; }
 }
 
 /* Akhir patch full-screen desktop */
+
+/* Perbaikan tombol admin daftar peserta */
+.community-row{min-width:0;gap:5px}.community-row b{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}.participant-actions{display:flex;align-items:center;gap:5px;flex:0 0 auto;white-space:nowrap}.participant-actions .edit-link{display:inline-flex;align-items:center;justify-content:center;min-width:29px;padding:5px 4px;font-size:9px;white-space:nowrap}.participant-actions .danger-link{color:var(--red)}
