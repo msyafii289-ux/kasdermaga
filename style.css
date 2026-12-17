@@ -523,10 +523,10 @@ button:disabled { opacity: .55; cursor: not-allowed; }
 .community-row{min-width:0;gap:5px}.community-row b{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}.participant-actions{display:flex;align-items:center;gap:5px;flex:0 0 auto;white-space:nowrap}.participant-actions .edit-link{display:inline-flex;align-items:center;justify-content:center;min-width:29px;padding:5px 4px;font-size:9px;white-space:nowrap}.participant-actions .danger-link{color:var(--red)}
 
 
-/* Pencarian daftar peserta: pencarian nomor dan nama */
-.participant-search-label{display:block;margin:12px 2px 5px;font-size:11px;font-weight:800;color:var(--navy)}
-.participant-search-wrap{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #dfe6ed;border-radius:12px;padding:0 12px;margin:0 0 12px}
-.participant-search-wrap:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px #2468a615}
-.participant-search-wrap>span{font-size:22px;line-height:1;color:var(--muted)}
-.participant-search-wrap input.participant-search{border:0;box-shadow:none;outline:none;margin:0;padding:13px 0;min-width:0;font-size:13px;background:transparent}
-.participant-search-wrap input.participant-search:focus{border:0;box-shadow:none}
+/* Dokumentasi YouTube Dermaga */
+.youtube-doc-card{background:linear-gradient(145deg,#132f4d,#205b83);color:#fff;border-radius:16px;padding:22px 16px;text-align:center;margin:12px 0}
+.youtube-doc-icon{width:54px;height:38px;border-radius:11px;background:#e62117;color:#fff;font-size:24px;line-height:38px;margin:0 auto 12px}
+.youtube-doc-card h3{font-size:14px;line-height:1.5;margin:6px 0;color:#fff}
+.youtube-doc-card p{color:#e2edf6;font-size:11px}
+.youtube-open-button{display:block;background:#e62117;color:#fff!important;text-decoration:none!important;border-radius:10px;padding:12px;font-size:12px;font-weight:800;margin:14px auto 8px;max-width:260px}
+.youtube-subscribe-link{display:inline-block;color:#fff!important;font-size:11px;margin:5px auto}

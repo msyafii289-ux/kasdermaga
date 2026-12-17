@@ -104,24 +104,8 @@ async function loadCommunityData() {
 }
 function renderParticipants() {
   const rows = participants.filter(p => p.is_active !== false && Number(p.participant_no) >= 1 && Number(p.participant_no) <= 325);
-  const renderRows = (query = '') => {
-    const term = String(query || '').trim().toLocaleLowerCase('id-ID');
-    const filtered = rows.filter(p => {
-      const number = String(Number(p.participant_no));
-      const name = Number(p.participant_no) === 325 ? '' : String(p.full_name || '');
-      return !term || number.includes(term) || name.toLocaleLowerCase('id-ID').includes(term);
-    });
-    return filtered.length ? filtered.map((p) => `<div class="community-row"><span class="row-number">${Number(p.participant_no)}</span><b>${Number(p.participant_no) === 325 ? '' : esc(p.full_name)}</b>${isAdmin ? `<span class="participant-actions"><button type="button" class="edit-link" data-participant-edit="${esc(p.id)}">Edit</button><button type="button" class="edit-link danger-link" data-participant-delete="${esc(p.id)}">Hapus</button></span>` : ''}</div>`).join('') : '<div class="empty">Peserta tidak ditemukan.</div>';
-  };
-  show('Daftar Peserta', `${isAdmin ? `<form id="participantForm" class="inline-admin-form"><label>Nama peserta<input name="full_name" required maxlength="120" placeholder="Masukkan nama peserta"></label><button class="submit-button">Tambah Peserta</button><p class="form-note" id="participantMessage"></p></form>` : '<p class="muted">Daftar nama peserta tambangan.</p>'}
-    <label class="participant-search-label" for="participantSearch">Cari nomor atau nama peserta</label>
-    <div class="participant-search-wrap"><span aria-hidden="true">⌕</span><input id="participantSearch" class="participant-search" type="search" autocomplete="off" placeholder="Contoh: 125 atau Saliman" aria-label="Cari nomor atau nama peserta"></div>
-    <div class="community-list" id="participantList">${renderRows()}</div><p class="form-note">Jumlah peserta aktif: ${rows.length}</p>`);
-  const search = $('#participantSearch');
-  if (search) search.addEventListener('input', () => {
-    const list = $('#participantList');
-    if (list) list.innerHTML = renderRows(search.value);
-  });
+  const list = rows.length ? rows.map((p) => `<div class="community-row"><span class="row-number">${Number(p.participant_no)}</span><b>${Number(p.participant_no) === 325 ? '' : esc(p.full_name)}</b>${isAdmin ? `<span class="participant-actions"><button type="button" class="edit-link" data-participant-edit="${esc(p.id)}">Edit</button><button type="button" class="edit-link danger-link" data-participant-delete="${esc(p.id)}">Hapus</button></span>` : ''}</div>`).join('') : '<div class="empty">Belum ada nama peserta yang dimasukkan.</div>';
+  show('Daftar Peserta', `${isAdmin ? `<form id="participantForm" class="inline-admin-form"><label>Nama peserta<input name="full_name" required maxlength="120" placeholder="Masukkan nama peserta"></label><button class="submit-button">Tambah Peserta</button><p class="form-note" id="participantMessage"></p></form>` : '<p class="muted">Daftar nama peserta tambangan.</p>'}<div class="community-list">${list}</div><p class="form-note">Jumlah peserta aktif: ${rows.length}</p>`);
   const form = $('#participantForm');
   if (form) form.onsubmit = async e => { e.preventDefault(); const btn=form.querySelector('button'); btn.disabled=true; const {error}=await db.from('participants').insert({full_name:form.full_name.value.trim(),is_active:true}); btn.disabled=false; if(error){$('#participantMessage').textContent='Gagal menyimpan: '+error.message;return;} await loadCommunityData(); renderParticipants(); };
 }
@@ -588,6 +572,20 @@ async function renderDigitalBusiness() {
   form.onsubmit=async e=>{e.preventDefault();const btn=form.querySelector('[type=submit]'),msg=$('#digitalBusinessMessage');const kind=jenis.value,amount=Number(form.elements.namedItem('jumlah').value),cost=kind==='penjualan'?Number(form.elements.namedItem('modal').value):0;if(!Number.isFinite(amount)||amount<=0||!Number.isFinite(cost)||cost<0||cost>amount){msg.textContent='Periksa nominal dan harga modal.';return;}btn.disabled=true;const payload={jenis:kind,layanan:form.elements.namedItem('layanan').value,jumlah:amount,modal:cost,keterangan:form.elements.namedItem('keterangan').value.trim()||null,pengelola:session.user.id};const result=editingDigitalId?await db.from('usaha_saldo_transaksi').update(payload).eq('id',editingDigitalId):await db.from('usaha_saldo_transaksi').insert(payload);btn.disabled=false;if(result.error){msg.textContent='Gagal menyimpan: '+result.error.message;return;}await renderDigitalBusiness();};
 }
 
+function renderYoutubeDocumentation(){
+  const channelUrl='https://www.youtube.com/@dokumentasi-l9f';
+  show('Dokumentasi YouTube', `
+    <section class="youtube-doc-card">
+      <div class="youtube-doc-icon">▶</div>
+      <h3>MEDIA DERMAGA PARIT HAJI YAKUB</h3>
+      <p>Saluran dokumentasi kegiatan Tambangan Penyeberangan Parit Haji Yakub.</p>
+      <a class="youtube-open-button" href="${channelUrl}" target="_blank" rel="noopener noreferrer">▶ Buka Channel YouTube</a>
+      <a class="youtube-subscribe-link" href="${channelUrl}?sub_confirmation=1" target="_blank" rel="noopener noreferrer">Berlangganan / Subscribe</a>
+    </section>
+    <div class="policy-section"><h3>Arsip Video Dermaga</h3><p>Video kegiatan, pembangunan, perbaikan, dan informasi masyarakat akan ditampilkan di bagian ini. Tautan channel sudah terpasang. Untuk menampilkan video langsung di halaman website, admin dapat menambahkan tautan video YouTube satu per satu.</p></div>
+  `);
+}
+
 document.querySelectorAll('[data-community]').forEach(b => b.addEventListener('click', async () => {
   const key = b.dataset.community;
   if (key === 'registration') return renderRegistrationMenu();
@@ -595,6 +593,7 @@ document.querySelectorAll('[data-community]').forEach(b => b.addEventListener('c
   if (key === 'insurance') { if (!isAdmin) return; return renderInsurance(); }
   if (key === 'inventory') return renderInventory();
   if (key === 'gallery') return renderGallery();
+  if (key === 'youtube') return renderYoutubeDocumentation();
   if (key === 'sponsors') return renderSponsors();
   if (key === 'purchases') return renderPurchases();
   if (key === 'mosque') return renderMosqueFunds();
