@@ -530,3 +530,22 @@ button:disabled { opacity: .55; cursor: not-allowed; }
 .youtube-doc-card p{color:#e2edf6;font-size:11px}
 .youtube-open-button{display:block;background:#e62117;color:#fff!important;text-decoration:none!important;border-radius:10px;padding:12px;font-size:12px;font-weight:800;margin:14px auto 8px;max-width:260px}
 .youtube-subscribe-link{display:inline-block;color:#fff!important;font-size:11px;margin:5px auto}
+
+/* Pencarian peserta dan informasi tahun giliran */
+.participant-search-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:12px 0}
+.participant-search-tools input,.participant-search-tools select{width:100%;min-width:0;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);padding:10px 11px;font:inherit;font-size:11px;outline:none}
+.participant-search-tools input:focus,.participant-search-tools select:focus{border-color:var(--blue);box-shadow:0 0 0 2px rgba(35,94,145,.10)}
+.participant-main{display:flex;flex:1 1 auto;min-width:0;flex-direction:column;gap:4px}
+.participant-main>b{overflow-wrap:anywhere}
+.participant-turn{font-size:9px;color:var(--muted);line-height:1.35}
+@media(max-width:420px){.participant-search-tools{grid-template-columns:1fr}.participant-search-tools select{min-height:38px}}
+
+
+/* Tombol suara daftar peserta - tambahan tanpa mengubah komponen lama */
+.participant-speech-tools{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.participant-speech-button,.participant-speech-stop,.participant-speak-button{border:1px solid var(--line);border-radius:9px;padding:8px 11px;font:inherit;font-size:11px;font-weight:700;cursor:pointer}
+.participant-speech-button{background:var(--blue);color:#fff;border-color:var(--blue)}
+.participant-speech-stop{background:#fff;color:var(--red)}
+.participant-speak-button{flex:0 0 auto;background:#eef5fb;color:var(--blue);padding:6px 8px;min-width:34px}
+.participant-speech-button:focus-visible,.participant-speech-stop:focus-visible,.participant-speak-button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+#participantSpeechStatus{min-height:16px;margin:4px 0 10px}

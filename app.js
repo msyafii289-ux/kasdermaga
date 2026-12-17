@@ -102,10 +102,96 @@ async function loadCommunityData() {
   if (d.error) console.error('Jadwal:', d.error);
   else dutySchedule = d.data || [];
 }
+let participantSpeechQueue = [];
+let participantSpeechIndex = 0;
+function stopParticipantSpeech() {
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  participantSpeechQueue = [];
+  participantSpeechIndex = 0;
+  const status = $('#participantSpeechStatus');
+  if (status) status.textContent = 'Pembacaan suara dihentikan.';
+}
+function speakParticipantNames(items) {
+  if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+    const status = $('#participantSpeechStatus');
+    if (status) status.textContent = 'Perangkat atau browser ini belum mendukung suara otomatis.';
+    return;
+  }
+  stopParticipantSpeech();
+  participantSpeechQueue = items.filter(item => item && item.name).map(item => ({ no: item.no, name: item.name }));
+  if (!participantSpeechQueue.length) {
+    const status = $('#participantSpeechStatus');
+    if (status) status.textContent = 'Tidak ada nama peserta untuk dibacakan.';
+    return;
+  }
+  const status = $('#participantSpeechStatus');
+  participantSpeechIndex = 0;
+  const speakNext = () => {
+    if (participantSpeechIndex >= participantSpeechQueue.length) {
+      if (status) status.textContent = 'Selesai membacakan peserta.';
+      participantSpeechQueue = [];
+      participantSpeechIndex = 0;
+      return;
+    }
+    const item = participantSpeechQueue[participantSpeechIndex++];
+    const utterance = new SpeechSynthesisUtterance(`Nomor ${item.no}, ${item.name}`);
+    utterance.lang = 'id-ID';
+    utterance.rate = 0.9;
+    utterance.onend = speakNext;
+    utterance.onerror = () => {
+      if (status) status.textContent = 'Suara tidak dapat diputar. Coba lagi.';
+      participantSpeechQueue = [];
+      participantSpeechIndex = 0;
+    };
+    const voices = window.speechSynthesis.getVoices();
+    const indonesianVoice = voices.find(voice => /^id(-|_)/i.test(voice.lang));
+    if (indonesianVoice) utterance.voice = indonesianVoice;
+    if (status) status.textContent = `Membacakan ${item.no}: ${item.name}`;
+    window.speechSynthesis.speak(utterance);
+  };
+  speakNext();
+}
+function participantTurnInfo(participantNo) {
+  const no = Number(participantNo);
+  if (!Number.isInteger(no) || no < 1 || no > 324) return null;
+  // Jadwal tetap: peserta 001 mulai 22 Desember 2026, satu giliran = 7 hari.
+  const start = new Date(Date.UTC(2026, 11, 22 + ((no - 1) * 7)));
+  const end = new Date(start.getTime() + 6 * 86400000);
+  const toISO = d => d.toISOString().slice(0, 10);
+  const format = d => d.toLocaleDateString('id-ID', { timeZone: 'UTC', day: '2-digit', month: 'short', year: 'numeric' });
+  return { year: start.getUTCFullYear(), start: toISO(start), end: toISO(end), label: `${format(start)} – ${format(end)}` };
+}
 function renderParticipants() {
   const rows = participants.filter(p => p.is_active !== false && Number(p.participant_no) >= 1 && Number(p.participant_no) <= 325);
-  const list = rows.length ? rows.map((p) => `<div class="community-row"><span class="row-number">${Number(p.participant_no)}</span><b>${Number(p.participant_no) === 325 ? '' : esc(p.full_name)}</b>${isAdmin ? `<span class="participant-actions"><button type="button" class="edit-link" data-participant-edit="${esc(p.id)}">Edit</button><button type="button" class="edit-link danger-link" data-participant-delete="${esc(p.id)}">Hapus</button></span>` : ''}</div>`).join('') : '<div class="empty">Belum ada nama peserta yang dimasukkan.</div>';
-  show('Daftar Peserta', `${isAdmin ? `<form id="participantForm" class="inline-admin-form"><label>Nama peserta<input name="full_name" required maxlength="120" placeholder="Masukkan nama peserta"></label><button class="submit-button">Tambah Peserta</button><p class="form-note" id="participantMessage"></p></form>` : '<p class="muted">Daftar nama peserta tambangan.</p>'}<div class="community-list">${list}</div><p class="form-note">Jumlah peserta aktif: ${rows.length}</p>`);
+  const years = [...new Set(rows.map(p => participantTurnInfo(p.participant_no)?.year).filter(Boolean))].sort((a, b) => a - b);
+  const renderRows = filteredRows => filteredRows.length ? filteredRows.map((p) => {
+    const no = Number(p.participant_no);
+    const turn = participantTurnInfo(no);
+    const turnText = turn ? `Tahun ${turn.year} · ${turn.label}` : 'Jadwal ditetapkan melalui undian ulang';
+    const participantName = no === 325 ? '' : String(p.full_name || '');
+    return `<div class="community-row"><span class="row-number">${no}</span><div class="participant-main"><b>${esc(participantName)}</b><small class="participant-turn">${esc(turnText)}</small></div>${participantName ? `<button type="button" class="participant-speak-button" data-speak-name="${esc(participantName)}" data-speak-no="${no}" aria-label="Bacakan nama ${esc(participantName)}" title="Bacakan nama">🔊</button>` : ''}${isAdmin ? `<span class="participant-actions"><button type="button" class="edit-link" data-participant-edit="${esc(p.id)}">Edit</button><button type="button" class="edit-link danger-link" data-participant-delete="${esc(p.id)}">Hapus</button></span>` : ''}</div>`;
+  }).join('') : '<div class="empty">Peserta tidak ditemukan untuk pencarian tersebut.</div>';
+  show('Daftar Peserta', `${isAdmin ? `<form id="participantForm" class="inline-admin-form"><label>Nama peserta<input name="full_name" required maxlength="120" placeholder="Masukkan nama peserta"></label><button class="submit-button">Tambah Peserta</button><p class="form-note" id="participantMessage"></p></form>` : '<p class="muted">Daftar nama peserta tambangan.</p>'}<div class="participant-search-tools"><input id="participantSearch" type="search" placeholder="Cari nama, nomor peserta, atau tahun (contoh: 2029)" aria-label="Cari nama, nomor peserta, atau tahun giliran"><select id="participantYearFilter" aria-label="Filter tahun giliran"><option value="">Semua tahun giliran</option>${years.map(y => `<option value="${y}">${y}</option>`).join('')}<option value="belum">Belum ditetapkan</option></select></div><div class="participant-speech-tools"><button type="button" class="participant-speech-button" id="speakVisibleParticipants">▶ Bacakan peserta yang tampil</button><button type="button" class="participant-speech-stop" id="stopParticipantSpeech">■ Hentikan</button></div><p class="form-note" id="participantSpeechStatus" aria-live="polite">Tekan ikon speaker untuk satu nama, atau bacakan daftar yang tampil.</p><div class="community-list" id="participantResults">${renderRows(rows)}</div><p class="form-note" id="participantCount">Menampilkan ${rows.length} dari ${rows.length} peserta aktif</p>`);
+  const search = $('#participantSearch');
+  const yearFilter = $('#participantYearFilter');
+  const results = $('#participantResults');
+  const count = $('#participantCount');
+  const applyParticipantFilter = () => {
+    const query = (search?.value || '').trim().toLocaleLowerCase('id-ID');
+    const selectedYear = yearFilter?.value || '';
+    const filtered = rows.filter(p => {
+      const no = Number(p.participant_no);
+      const turn = participantTurnInfo(no);
+      const searchable = `${no} ${p.full_name || ''} ${turn?.year || ''} ${turn?.label || ''}`.toLocaleLowerCase('id-ID');
+      const matchesText = !query || searchable.includes(query);
+      const matchesYear = !selectedYear || (selectedYear === 'belum' ? !turn : String(turn?.year || '') === selectedYear);
+      return matchesText && matchesYear;
+    });
+    if (results) results.innerHTML = renderRows(filtered);
+    if (count) count.textContent = `Menampilkan ${filtered.length} dari ${rows.length} peserta aktif`;
+  };
+  if (search) search.addEventListener('input', applyParticipantFilter);
+  if (yearFilter) yearFilter.addEventListener('change', applyParticipantFilter);
   const form = $('#participantForm');
   if (form) form.onsubmit = async e => { e.preventDefault(); const btn=form.querySelector('button'); btn.disabled=true; const {error}=await db.from('participants').insert({full_name:form.full_name.value.trim(),is_active:true}); btn.disabled=false; if(error){$('#participantMessage').textContent='Gagal menyimpan: '+error.message;return;} await loadCommunityData(); renderParticipants(); };
 }
@@ -617,6 +703,14 @@ if (allMenusBtn) {
   };
 }
 $('#simpleBody').addEventListener('click', async e => {
+  const speakOne = e.target.closest('[data-speak-name]');
+  if (speakOne) { speakParticipantNames([{ no: speakOne.dataset.speakNo, name: speakOne.dataset.speakName }]); return; }
+  if (e.target.closest('#speakVisibleParticipants')) {
+    const names = [...document.querySelectorAll('#participantResults [data-speak-name]')].map(button => ({ no: button.dataset.speakNo, name: button.dataset.speakName }));
+    speakParticipantNames(names);
+    return;
+  }
+  if (e.target.closest('#stopParticipantSpeech')) { stopParticipantSpeech(); return; }
   const photo = e.target.closest('[data-gallery-open]'); if(photo){openGalleryPhoto(photo.dataset.gallerySrc,photo.dataset.galleryTitle);return;}
   const like=e.target.closest('[data-forum-like]'), delPost=e.target.closest('[data-forum-delete-post]'), delReply=e.target.closest('[data-forum-delete-reply]'), report=e.target.closest('[data-forum-report]');
   if(like){const postId=Number(like.dataset.forumLike),visitor_key=forumVisitorKey();const {data:existing}=await db.from('forum_likes').select('id').eq('post_id',postId).eq('visitor_key',visitor_key).maybeSingle();if(!existing){const {error}=await db.from('forum_likes').insert({post_id:postId,visitor_key});if(error&&error.code!=='23505')alert('Gagal memberi suka: '+error.message);}renderForum();return;}
