@@ -104,8 +104,24 @@ async function loadCommunityData() {
 }
 function renderParticipants() {
   const rows = participants.filter(p => p.is_active !== false && Number(p.participant_no) >= 1 && Number(p.participant_no) <= 325);
-  const list = rows.length ? rows.map((p) => `<div class="community-row"><span class="row-number">${Number(p.participant_no)}</span><b>${Number(p.participant_no) === 325 ? '' : esc(p.full_name)}</b>${isAdmin ? `<span class="participant-actions"><button type="button" class="edit-link" data-participant-edit="${esc(p.id)}">Edit</button><button type="button" class="edit-link danger-link" data-participant-delete="${esc(p.id)}">Hapus</button></span>` : ''}</div>`).join('') : '<div class="empty">Belum ada nama peserta yang dimasukkan.</div>';
-  show('Daftar Peserta', `${isAdmin ? `<form id="participantForm" class="inline-admin-form"><label>Nama peserta<input name="full_name" required maxlength="120" placeholder="Masukkan nama peserta"></label><button class="submit-button">Tambah Peserta</button><p class="form-note" id="participantMessage"></p></form>` : '<p class="muted">Daftar nama peserta tambangan.</p>'}<div class="community-list">${list}</div><p class="form-note">Jumlah peserta aktif: ${rows.length}</p>`);
+  const renderRows = (query = '') => {
+    const term = String(query || '').trim().toLocaleLowerCase('id-ID');
+    const filtered = rows.filter(p => {
+      const number = String(Number(p.participant_no));
+      const name = Number(p.participant_no) === 325 ? '' : String(p.full_name || '');
+      return !term || number.includes(term) || name.toLocaleLowerCase('id-ID').includes(term);
+    });
+    return filtered.length ? filtered.map((p) => `<div class="community-row"><span class="row-number">${Number(p.participant_no)}</span><b>${Number(p.participant_no) === 325 ? '' : esc(p.full_name)}</b>${isAdmin ? `<span class="participant-actions"><button type="button" class="edit-link" data-participant-edit="${esc(p.id)}">Edit</button><button type="button" class="edit-link danger-link" data-participant-delete="${esc(p.id)}">Hapus</button></span>` : ''}</div>`).join('') : '<div class="empty">Peserta tidak ditemukan.</div>';
+  };
+  show('Daftar Peserta', `${isAdmin ? `<form id="participantForm" class="inline-admin-form"><label>Nama peserta<input name="full_name" required maxlength="120" placeholder="Masukkan nama peserta"></label><button class="submit-button">Tambah Peserta</button><p class="form-note" id="participantMessage"></p></form>` : '<p class="muted">Daftar nama peserta tambangan.</p>'}
+    <label class="participant-search-label" for="participantSearch">Cari nomor atau nama peserta</label>
+    <div class="participant-search-wrap"><span aria-hidden="true">⌕</span><input id="participantSearch" class="participant-search" type="search" autocomplete="off" placeholder="Contoh: 125 atau Saliman" aria-label="Cari nomor atau nama peserta"></div>
+    <div class="community-list" id="participantList">${renderRows()}</div><p class="form-note">Jumlah peserta aktif: ${rows.length}</p>`);
+  const search = $('#participantSearch');
+  if (search) search.addEventListener('input', () => {
+    const list = $('#participantList');
+    if (list) list.innerHTML = renderRows(search.value);
+  });
   const form = $('#participantForm');
   if (form) form.onsubmit = async e => { e.preventDefault(); const btn=form.querySelector('button'); btn.disabled=true; const {error}=await db.from('participants').insert({full_name:form.full_name.value.trim(),is_active:true}); btn.disabled=false; if(error){$('#participantMessage').textContent='Gagal menyimpan: '+error.message;return;} await loadCommunityData(); renderParticipants(); };
 }
