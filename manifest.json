@@ -1,12 +1,15 @@
 {
+  "id": "./",
   "name": "Kas Dermaga",
   "short_name": "Kas Dermaga",
-  "description": "Sistem Informasi Tambangan Penyeberangan Parit Haji Yakub",
+  "description": "Situs informasi dan pengelolaan Kas Dermaga Parit Haji Yakub",
+  "lang": "id",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#ffffff",
-  "theme_color": "#173B60",
+  "theme_color": "#102d4d",
   "icons": [
     {
       "src": "./icon-192.png",
