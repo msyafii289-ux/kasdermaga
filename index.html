@@ -5,7 +5,51 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#102d4d"><title>KAS DERMAGA</title><link rel="stylesheet" href="style.css?v=20261215-participantbuttons2">
 </head>
-<body><div class="phone-shell">
+<body>
+<div id="kdWelcome" class="kd-welcome" aria-label="Halaman pembuka Kas Dermaga">
+  <div class="kd-welcome-slides" aria-hidden="true">
+    <img class="kd-welcome-slide is-active" src="banner-01.png" alt="">
+    <img class="kd-welcome-slide" src="banner-02.png" alt="">
+    <img class="kd-welcome-slide" src="banner-03.png" alt="">
+    <img class="kd-welcome-slide" src="banner-04.png" alt="">
+    <img class="kd-welcome-slide" src="banner-05.png" alt="">
+    <img class="kd-welcome-slide" src="banner-06.png" alt="">
+    <img class="kd-welcome-slide" src="banner-07.png" alt="">
+    <img class="kd-welcome-slide" src="banner-08.png" alt="">
+    <img class="kd-welcome-slide" src="banner-09.png" alt="">
+    <img class="kd-welcome-slide" src="banner-10.png" alt="">
+  </div>
+  <div class="kd-welcome-shade"></div>
+  <div class="kd-welcome-content">
+    <div class="kd-welcome-brand"><span>KD</span><small>PARIT HAJI YAKUB · DESA BUNGA TANJUNG</small></div>
+    <p class="kd-welcome-eyebrow">SISTEM INFORMASI & PENGELOLAAN TAMBANGAN</p>
+    <h1>SELAMAT DATANG<br><em>DI KAS DERMAGA</em></h1>
+    <p class="kd-welcome-subtitle">Transparansi, kebersamaan, dan pelayanan informasi untuk masyarakat.</p>
+    <div class="kd-ramadan" aria-live="polite">
+      <span class="kd-ramadan-label">🌙 MENUJU BULAN SUCI RAMADAN 1448 H</span>
+      <div class="kd-countdown" id="kdRamadanCountdown"><div><b>--</b><small>HARI</small></div><div><b>--</b><small>JAM</small></div><div><b>--</b><small>MENIT</small></div><div><b>--</b><small>DETIK</small></div></div>
+      <small class="kd-ramadan-note">Perkiraan awal Ramadan: 8 Februari 2027 · menunggu keputusan resmi.</small>
+    </div>
+    <button type="button" class="kd-enter" id="kdEnter">MASUK SEKARANG <span>→</span></button>
+    <button type="button" class="kd-about-open" id="kdAboutOpen">Tentang Situs Ini</button>
+    <div class="kd-anti-gambling"><strong>🚫 JAUHI JUDI ONLINE</strong><span>Jangan pertaruhkan masa depan. Lindungi keluarga dan gunakan uang untuk hal bermanfaat.</span></div>
+    <div class="kd-powered">Powered by Aming</div>
+  </div>
+</div>
+<dialog id="kdAboutDialog" class="kd-about-dialog">
+  <div class="kd-about-inner"><button type="button" class="kd-about-close" id="kdAboutClose" aria-label="Tutup">×</button>
+    <p class="kd-about-kicker">PROFIL PLATFORM</p><h2>Tentang Kas Dermaga</h2>
+    <p>Kas Dermaga adalah sistem informasi dan pengelolaan kegiatan Tambangan Penyeberangan Parit Haji Yakub, Desa Bunga Tanjung.</p>
+    <h3>Latar Belakang & Tujuan</h3><p>Dikembangkan untuk membantu pencatatan administrasi, informasi peserta, jadwal giliran, dokumentasi, dan kegiatan operasional secara lebih tertata serta mudah diakses.</p>
+    <h3>Fitur dan Layanan</h3><ul><li>Buku kas, transaksi, dan laporan keuangan</li><li>Data peserta, pendaftaran, dan jadwal giliran</li><li>Informasi asuransi dan pengumuman</li><li>Galeri foto dan dokumentasi YouTube</li><li>Pembelian, inventaris, dan dana masjid</li><li>Forum warga dan Usaha Saldo Digital</li></ul>
+    <h3>Transparansi & Keamanan</h3><p>Situs ini membantu penyajian informasi dan pencatatan. Akses perubahan data mengikuti hak akses yang tersedia agar data tidak diubah oleh pihak yang tidak berwenang.</p>
+    <h3>Visi Pengembangan</h3><p>Mendukung pengelolaan tambangan yang tertib, terbuka, dan bermanfaat bagi masyarakat melalui pemanfaatan teknologi digital.</p>
+    <h3>Teknologi Terus Berkembang</h3><p>Situs akan dikembangkan secara bertahap melalui penyempurnaan tampilan, kemudahan penggunaan, keamanan, dan penambahan fitur sesuai kebutuhan masyarakat.</p>
+    <p class="kd-about-motto">“Teknologi berubah, pelayanan terus berkembang.”<br><b>Dibangun hari ini, dikembangkan untuk masa depan.</b></p>
+    <div class="kd-about-credit">Powered by Aming<br><small>Digital Innovation & Development</small></div>
+  </div>
+</dialog>
+<div class="phone-shell">
 <header class="topbar"><div class="brand-mark">KD</div><div class="brand-copy"><strong>KAS DERMAGA</strong><span>Parit Haji Yakub · Desa Bunga Tanjung</span></div><div class="datetime-strip" aria-label="Tanggal dan waktu sekarang"><span class="datetime-date" id="siteDate">Memuat tanggal...</span><strong class="datetime-time" id="siteTime">--:--:-- WIB</strong></div><button class="avatar" id="profileBtn">A</button></header>
 <div class="running-text" role="status" aria-label="Informasi website"><span>SELAMAT DATANG DI WEBSITE KAS DERMAGA PARIT HAJI YAKUB – TRANSPARANSI DAN KETERBUKAAN INFORMASI KEUANGAN.</span></div>
 <div class="visitor-counter" aria-live="polite"><span>👥 Pengunjung website</span><strong id="visitorCount">Menghitung...</strong></div>
@@ -99,6 +143,31 @@
       "linear-gradient(90deg,rgba(7,35,62,.82),rgba(7,35,62,.18)),url('header-dermaga.jpg')";
   };
   img.src = photos[next];
+})();
+</script>
+
+<script>
+(function(){
+  const root=document.getElementById('kdWelcome');
+  if(!root)return;
+  const slides=Array.from(root.querySelectorAll('.kd-welcome-slide'));
+  let current=0;
+  if(slides.length>1) setInterval(()=>{slides[current].classList.remove('is-active');current=(current+1)%slides.length;slides[current].classList.add('is-active');},5000);
+  const countdown=document.getElementById('kdRamadanCountdown');
+  const target=new Date('2027-02-08T00:00:00+07:00').getTime();
+  function updateCountdown(){
+    const now=Date.now(), diff=Math.max(0,target-now);
+    const days=Math.floor(diff/86400000), hours=Math.floor(diff%86400000/3600000), mins=Math.floor(diff%3600000/60000), secs=Math.floor(diff%60000/1000);
+    const vals=[days,hours,mins,secs];
+    countdown.innerHTML=vals.map((v,i)=>'<div><b>'+String(v).padStart(2,'0')+'</b><small>'+['HARI','JAM','MENIT','DETIK'][i]+'</small></div>').join('');
+    if(diff===0) countdown.setAttribute('aria-label','Ramadan diperkirakan telah tiba');
+  }
+  updateCountdown();setInterval(updateCountdown,1000);
+  document.getElementById('kdEnter').addEventListener('click',()=>{root.classList.add('kd-welcome-dismiss');setTimeout(()=>root.remove(),420);});
+  const dialog=document.getElementById('kdAboutDialog');
+  document.getElementById('kdAboutOpen').addEventListener('click',()=>dialog.showModal());
+  document.getElementById('kdAboutClose').addEventListener('click',()=>dialog.close());
+  dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
 })();
 </script>
 </body></html>
