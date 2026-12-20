@@ -93,12 +93,29 @@ async function refreshSession() {
   render();
 }
 async function loadCommunityData() {
-  const [p, d] = await Promise.all([
-    db.from('participants').select('id,full_name,is_active,participant_no').order('participant_no', { ascending: true }),
-    db.from('duty_schedule').select('id,participant_id,duty_date,shift_label,notes,participants(full_name)').order('duty_date', { ascending: true })
-  ]);
-  if (p.error) console.error('Peserta:', p.error);
-  else participants = p.data || [];
+  // Ambil seluruh peserta secara bertahap agar tidak terpotong batas hasil Supabase.
+  const pageSize = 1000;
+  const allParticipants = [];
+  let offset = 0;
+  while (true) {
+    const p = await db.from('participants')
+      .select('id,full_name,is_active,participant_no')
+      .order('participant_no', { ascending: true })
+      .range(offset, offset + pageSize - 1);
+    if (p.error) {
+      console.error('Peserta:', p.error);
+      break;
+    }
+    const page = p.data || [];
+    allParticipants.push(...page);
+    if (page.length < pageSize) break;
+    offset += pageSize;
+  }
+  participants = allParticipants;
+
+  const d = await db.from('duty_schedule')
+    .select('id,participant_id,duty_date,shift_label,notes,participants(full_name)')
+    .order('duty_date', { ascending: true });
   if (d.error) console.error('Jadwal:', d.error);
   else dutySchedule = d.data || [];
 }
@@ -153,7 +170,7 @@ function speakParticipantNames(items) {
 }
 function participantTurnInfo(participantNo) {
   const no = Number(participantNo);
-  if (!Number.isInteger(no) || no < 1 || no > 325) return null;
+  if (!Number.isInteger(no) || no < 1 || no > 324) return null;
   // Jadwal tetap: peserta 001 mulai 22 Desember 2026, satu giliran = 7 hari.
   const start = new Date(Date.UTC(2026, 11, 22 + ((no - 1) * 7)));
   const end = new Date(start.getTime() + 6 * 86400000);
@@ -162,7 +179,7 @@ function participantTurnInfo(participantNo) {
   return { year: start.getUTCFullYear(), start: toISO(start), end: toISO(end), label: `${format(start)} – ${format(end)}` };
 }
 function renderParticipants() {
-  const rows = participants.filter(p => p.is_active !== false && Number(p.participant_no) >= 1 && Number(p.participant_no) <= 325);
+  const rows = participants.filter(p => p.is_active !== false && Number.isInteger(Number(p.participant_no)) && Number(p.participant_no) >= 1);
   const years = [...new Set(rows.map(p => participantTurnInfo(p.participant_no)?.year).filter(Boolean))].sort((a, b) => a - b);
   const renderRows = filteredRows => filteredRows.length ? filteredRows.map((p) => {
     const no = Number(p.participant_no);
@@ -173,7 +190,7 @@ function renderParticipants() {
     const participantName = String(p.full_name || '');
     return `<div class="community-row"><span class="row-number">${no}</span><div class="participant-main"><b>${esc(participantName)}</b><small class="participant-turn">${esc(turnText)}</small></div>${participantName ? `<button type="button" class="participant-speak-button" data-speak-name="${esc(participantName)}" data-speak-no="${no}" aria-label="Bacakan nama ${esc(participantName)}" title="Bacakan nama">🔊</button>` : ''}${isAdmin ? `<span class="participant-actions"><button type="button" class="edit-link" data-participant-date="${esc(p.id)}">Edit Tanggal</button><button type="button" class="edit-link" data-participant-edit="${esc(p.id)}">Edit</button><button type="button" class="edit-link danger-link" data-participant-delete="${esc(p.id)}">Hapus</button></span>` : ''}</div>`;
   }).join('') : '<div class="empty">Peserta tidak ditemukan untuk pencarian tersebut.</div>';
-  show('Daftar Peserta', `${isAdmin ? `<form id="participantForm" class="inline-admin-form"><label>Nomor peserta<input name="participant_no" type="number" min="1" max="325" step="1" required placeholder="Masukkan nomor peserta"></label><label>Nama peserta<input name="full_name" required maxlength="120" placeholder="Masukkan nama peserta"></label><button class="submit-button" type="submit">Tambah Peserta</button><p class="form-note" id="participantMessage" aria-live="polite"></p></form>` : '<p class="muted">Daftar nama peserta tambangan.</p>'}<div class="participant-search-tools"><input id="participantSearch" type="search" placeholder="Cari nama, nomor peserta, atau tahun (contoh: 2029)" aria-label="Cari nama, nomor peserta, atau tahun giliran"><select id="participantYearFilter" aria-label="Filter tahun giliran"><option value="">Semua tahun giliran</option>${years.map(y => `<option value="${y}">${y}</option>`).join('')}<option value="belum">Belum ditetapkan</option></select></div><div class="participant-speech-tools"><button type="button" class="participant-speech-button" id="speakVisibleParticipants">▶ Bacakan peserta yang tampil</button><button type="button" class="participant-speech-stop" id="stopParticipantSpeech">■ Hentikan</button></div><p class="form-note" id="participantSpeechStatus" aria-live="polite">Tekan ikon speaker untuk satu nama, atau bacakan daftar yang tampil.</p><div class="community-list" id="participantResults">${renderRows(rows)}</div><p class="form-note" id="participantCount">Menampilkan ${rows.length} dari ${rows.length} peserta aktif</p>`);
+  show('Daftar Peserta', `${isAdmin ? `<form id="participantForm" class="inline-admin-form"><label>Nomor peserta<input name="participant_no" type="number" min="1" step="1" required placeholder="Masukkan nomor peserta"></label><label>Nama peserta<input name="full_name" required maxlength="120" placeholder="Masukkan nama peserta"></label><button class="submit-button" type="submit">Tambah Peserta</button><p class="form-note" id="participantMessage" aria-live="polite"></p></form>` : '<p class="muted">Daftar nama peserta tambangan.</p>'}<div class="participant-search-tools"><input id="participantSearch" type="search" placeholder="Cari nama, nomor peserta, atau tahun (contoh: 2029)" aria-label="Cari nama, nomor peserta, atau tahun giliran"><select id="participantYearFilter" aria-label="Filter tahun giliran"><option value="">Semua tahun giliran</option>${years.map(y => `<option value="${y}">${y}</option>`).join('')}<option value="belum">Belum ditetapkan</option></select></div><div class="participant-speech-tools"><button type="button" class="participant-speech-button" id="speakVisibleParticipants">▶ Bacakan peserta yang tampil</button><button type="button" class="participant-speech-stop" id="stopParticipantSpeech">■ Hentikan</button></div><p class="form-note" id="participantSpeechStatus" aria-live="polite">Tekan ikon speaker untuk satu nama, atau bacakan daftar yang tampil.</p><div class="community-list" id="participantResults">${renderRows(rows)}</div><p class="form-note" id="participantCount">Menampilkan ${rows.length} dari ${rows.length} peserta aktif</p>`);
   const search = $('#participantSearch');
   const yearFilter = $('#participantYearFilter');
   const results = $('#participantResults');
@@ -201,7 +218,7 @@ function renderParticipants() {
     const message = $('#participantMessage');
     const number = Number(form.elements.namedItem('participant_no').value);
     const name = form.elements.namedItem('full_name').value.trim();
-    if (!Number.isInteger(number) || number < 1 || number > 325) { message.textContent = 'Nomor peserta harus antara 1 sampai 325.'; return; }
+    if (!Number.isInteger(number) || number < 1) { message.textContent = 'Nomor peserta harus berupa angka bulat minimal 1.'; return; }
     if (!name) { message.textContent = 'Nama peserta wajib diisi.'; return; }
     btn.disabled = true;
     message.textContent = 'Menyimpan peserta...';
@@ -514,8 +531,11 @@ function renderInsurance() {
  const form=isAdmin?`<form id="insuranceForm" class="inline-admin-form"><h3>Catat dana asuransi</h3><label>Jenis transaksi<select name="type"><option>Pemasukan</option><option>Pengeluaran</option></select></label><label>Tanggal<input name="date" type="date" value="${today()}" required></label><label>Keterangan<input name="note" maxlength="250" required></label><label>Jumlah (Rp)<input name="amount" type="number" min="1" required></label><button class="submit-button">Simpan dana asuransi</button><p class="form-note" id="insuranceMessage"></p></form>`:'';
  const list=rows.length?rows.map(t=>`<article class="transaction"><div class="tx-icon ${t.type==='Pemasukan'?'in':'out'}">${t.type==='Pemasukan'?'↙':'↗'}</div><div class="tx-info"><b>${esc(t.category)}</b><small>${fmtDate(t.date)} · ${esc(t.note)}</small></div><div class="tx-side"><strong class="tx-amount ${t.type==='Pemasukan'?'in':'out'}">${t.type==='Pemasukan'?'+':'−'}${money(t.amount)}</strong>${isAdmin?`<div class="insurance-actions"><button type="button" class="edit-link" data-insurance-edit="${esc(t.id)}">Edit</button><button type="button" class="edit-link danger-link" data-insurance-delete="${esc(t.id)}">Hapus</button></div>`:''}</div></article>`).join(''):'<div class="empty">Belum ada riwayat dana asuransi.</div>';
  show('Dana Asuransi',`<div class="balance-card"><div class="balance-head"><span>Saldo Dana Asuransi</span><span>DANA KHUSUS</span></div><div class="balance">${money(x)}</div><div class="balance-foot"><span>Terpisah dari kas operasional</span></div></div>${form}<h3>Riwayat Dana Asuransi</h3>${list}`);
- // Tombol Edit ditangani melalui event delegation pada #simpleBody agar tetap
- // berfungsi walaupun isi dialog dibuat ulang secara dinamis.
+ document.querySelectorAll('[data-insurance-edit]').forEach(btn=>btn.onclick=()=>{
+  if(!isAdmin)return; const t=rows.find(r=>String(r.id)===String(btn.dataset.insuranceEdit)); if(!t)return;
+  show('Edit Dana Asuransi',`<form id="insuranceEditForm" class="inline-admin-form"><label>Jenis transaksi<select name="type"><option ${t.type==='Pemasukan'?'selected':''}>Pemasukan</option><option ${t.type==='Pengeluaran'?'selected':''}>Pengeluaran</option></select></label><label>Tanggal<input name="date" type="date" value="${esc(t.date)}" required></label><label>Keterangan<input name="note" maxlength="250" value="${esc(t.note)}" required></label><label>Jumlah (Rp)<input name="amount" type="number" min="1" value="${Number(t.amount)}" required></label><button class="submit-button">Simpan perubahan</button></form>`);
+  const ef=$('#insuranceEditForm'); ef.onsubmit=async e=>{e.preventDefault();if(!isAdmin)return;const b=ef.querySelector('button');b.disabled=true;const {error}=await db.from('transactions').update({type:ef.type.value,transaction_date:ef.date.value,description:ef.note.value.trim(),amount:Number(ef.amount.value)}).eq('id',t.id).eq('fund_type','insurance');b.disabled=false;if(error){alert('Gagal mengubah transaksi asuransi: '+error.message);return;}await loadTransactions();renderInsurance();};
+ });
  document.querySelectorAll('[data-insurance-delete]').forEach(btn=>btn.onclick=async()=>{if(!isAdmin||!confirm('Yakin ingin menghapus transaksi dana asuransi ini?'))return;const {error}=await db.from('transactions').delete().eq('id',btn.dataset.insuranceDelete).eq('fund_type','insurance');if(error){alert('Gagal menghapus transaksi asuransi: '+error.message);return;}await loadTransactions();renderInsurance();});
  const f=$('#insuranceForm'); if(f) f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('button');b.disabled=true;const {error}=await db.from('transactions').insert({type:f.type.value,transaction_date:f.date.value,category:'Dana Asuransi',description:f.note.value.trim(),amount:Number(f.amount.value),fund_type:'insurance',created_by:session.user.id});b.disabled=false;if(error){$('#insuranceMessage').textContent='Gagal menyimpan: '+error.message;return;}await loadTransactions();renderInsurance();};
 }
@@ -771,27 +791,6 @@ if (allMenusBtn) {
   };
 }
 $('#simpleBody').addEventListener('click', async e => {
-  const insuranceEditButton = e.target.closest('[data-insurance-edit]');
-  if (insuranceEditButton) {
-    if (!isAdmin) { alert('Silakan masuk sebagai admin untuk mengedit dana asuransi.'); return; }
-    const transaction = transactions.find(r => String(r.id) === String(insuranceEditButton.dataset.insuranceEdit) && r.fund_type === 'insurance');
-    if (!transaction) { alert('Data transaksi asuransi tidak ditemukan. Muat ulang menu Dana Asuransi.'); return; }
-    show('Edit Dana Asuransi', `<form id="insuranceEditForm" class="inline-admin-form"><label>Jenis transaksi<select name="type"><option ${transaction.type==='Pemasukan'?'selected':''}>Pemasukan</option><option ${transaction.type==='Pengeluaran'?'selected':''}>Pengeluaran</option></select></label><label>Tanggal<input name="date" type="date" value="${esc(transaction.date)}" required></label><label>Keterangan<input name="note" maxlength="250" value="${esc(transaction.note)}" required></label><label>Jumlah (Rp)<input name="amount" type="number" min="1" value="${Number(transaction.amount)}" required></label><button class="submit-button">Simpan perubahan</button><p class="form-note" id="insuranceEditMessage"></p></form>`);
-    const editForm = $('#insuranceEditForm');
-    editForm.onsubmit = async ev => {
-      ev.preventDefault();
-      if (!isAdmin) return;
-      const saveButton = editForm.querySelector('button');
-      const message = $('#insuranceEditMessage');
-      saveButton.disabled = true; message.textContent = 'Menyimpan perubahan...';
-      const { error } = await db.from('transactions').update({ type: editForm.elements.type.value, transaction_date: editForm.elements.date.value, description: editForm.elements.note.value.trim(), amount: Number(editForm.elements.amount.value) }).eq('id', transaction.id).eq('fund_type', 'insurance');
-      saveButton.disabled = false;
-      if (error) { message.textContent = 'Gagal mengubah transaksi: ' + error.message; return; }
-      await loadTransactions();
-      renderInsurance();
-    };
-    return;
-  }
   const speakOne = e.target.closest('[data-speak-name]');
   if (speakOne) { speakParticipantNames([{ no: speakOne.dataset.speakNo, name: speakOne.dataset.speakName }]); return; }
   if (e.target.closest('#speakVisibleParticipants')) {
@@ -845,10 +844,10 @@ $('#simpleBody').addEventListener('click', async e => {
   if (pe && isAdmin) {
     const participant = participants.find(p => String(p.id) === String(pe.dataset.participantEdit));
     if (!participant) return;
-    const revisedNoText = prompt('Edit nomor peserta (1–325):', String(participant.participant_no ?? ''));
+    const revisedNoText = prompt('Edit nomor peserta (minimal 1):', String(participant.participant_no ?? ''));
     if (revisedNoText === null) return;
     const revisedNo = Number(revisedNoText.trim());
-    if (!Number.isInteger(revisedNo) || revisedNo < 1 || revisedNo > 325) { alert('Nomor peserta harus berupa angka 1 sampai 325.'); return; }
+    if (!Number.isInteger(revisedNo) || revisedNo < 1) { alert('Nomor peserta harus berupa angka bulat minimal 1.'); return; }
     const revisedName = prompt('Edit nama peserta:', participant.full_name || '');
     if (revisedName === null) return;
     const cleanName = revisedName.trim();
