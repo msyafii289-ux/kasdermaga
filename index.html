@@ -13,16 +13,9 @@
 <body>
 <div id="kdWelcome" class="kd-welcome" aria-label="Halaman pembuka Kas Dermaga">
   <div class="kd-welcome-slides" aria-hidden="true">
-    <img class="kd-welcome-slide is-active" src="banner-01.png" alt="">
-    <img class="kd-welcome-slide" src="banner-02.png" alt="">
-    <img class="kd-welcome-slide" src="banner-03.png" alt="">
-    <img class="kd-welcome-slide" src="banner-04.png" alt="">
-    <img class="kd-welcome-slide" src="banner-05.png" alt="">
-    <img class="kd-welcome-slide" src="banner-06.png" alt="">
-    <img class="kd-welcome-slide" src="banner-07.png" alt="">
-    <img class="kd-welcome-slide" src="banner-08.png" alt="">
-    <img class="kd-welcome-slide" src="banner-09.png" alt="">
-    <img class="kd-welcome-slide" src="banner-10.png" alt="">
+    <video class="kd-welcome-video" autoplay muted loop playsinline webkit-playsinline preload="metadata" poster="dermaga-poster.jpg">
+      <source src="dermaga-background.mp4" type="video/mp4">
+    </video>
   </div>
   <div class="kd-welcome-shade"></div>
   <div class="kd-welcome-content">
@@ -157,9 +150,6 @@
 (function(){
   const root=document.getElementById('kdWelcome');
   if(!root)return;
-  const slides=Array.from(root.querySelectorAll('.kd-welcome-slide'));
-  let current=0;
-  if(slides.length>1) setInterval(()=>{slides[current].classList.remove('is-active');current=(current+1)%slides.length;slides[current].classList.add('is-active');},5000);
   const countdown=document.getElementById('kdRamadanCountdown');
   const target=new Date('2027-02-08T00:00:00+07:00').getTime();
   function updateCountdown(){
