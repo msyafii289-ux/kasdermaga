@@ -93,7 +93,7 @@ async function refreshSession() {
   render();
 }
 async function loadCommunityData() {
-  // Ambil seluruh peserta secara bertahap agar tidak terpotong batas hasil Supabase.
+  // Ambil seluruh peserta secara bertahap agar daftar dan penghitung tidak terpotong batas hasil Supabase.
   const pageSize = 1000;
   const allParticipants = [];
   let offset = 0;
@@ -104,21 +104,40 @@ async function loadCommunityData() {
       .range(offset, offset + pageSize - 1);
     if (p.error) {
       console.error('Peserta:', p.error);
-      break;
+      throw p.error;
     }
     const page = p.data || [];
     allParticipants.push(...page);
     if (page.length < pageSize) break;
     offset += pageSize;
   }
-  participants = allParticipants;
-
   const d = await db.from('duty_schedule')
     .select('id,participant_id,duty_date,shift_label,notes,participants(full_name)')
     .order('duty_date', { ascending: true });
-  if (d.error) console.error('Jadwal:', d.error);
-  else dutySchedule = d.data || [];
+  if (d.error) {
+    console.error('Jadwal:', d.error);
+    throw d.error;
+  }
+  // Perbarui data lokal hanya setelah kedua permintaan berhasil.
+  participants = allParticipants;
+  dutySchedule = d.data || [];
 }
+function nextParticipantNumber() {
+  // Nomor yang pernah dipakai (termasuk peserta nonaktif) tidak digunakan ulang.
+  const used = participants.map(p => Number(p.participant_no)).filter(n => Number.isInteger(n) && n > 0);
+  return (used.length ? Math.max(...used) : 0) + 1;
+}
+async function getNextParticipantNumberFromDatabase() {
+  const { data, error } = await db.from('participants')
+    .select('participant_no')
+    .order('participant_no', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) throw error;
+  const databaseMax = Number(data?.participant_no || 0);
+  return Math.max(databaseMax, nextParticipantNumber() - 1) + 1;
+}
+
 let participantSpeechQueue = [];
 let participantSpeechIndex = 0;
 function stopParticipantSpeech() {
@@ -170,7 +189,7 @@ function speakParticipantNames(items) {
 }
 function participantTurnInfo(participantNo) {
   const no = Number(participantNo);
-  if (!Number.isInteger(no) || no < 1 || no > 324) return null;
+  if (!Number.isInteger(no) || no < 1) return null;
   // Jadwal tetap: peserta 001 mulai 22 Desember 2026, satu giliran = 7 hari.
   const start = new Date(Date.UTC(2026, 11, 22 + ((no - 1) * 7)));
   const end = new Date(start.getTime() + 6 * 86400000);
@@ -190,7 +209,7 @@ function renderParticipants() {
     const participantName = String(p.full_name || '');
     return `<div class="community-row"><span class="row-number">${no}</span><div class="participant-main"><b>${esc(participantName)}</b><small class="participant-turn">${esc(turnText)}</small></div>${participantName ? `<button type="button" class="participant-speak-button" data-speak-name="${esc(participantName)}" data-speak-no="${no}" aria-label="Bacakan nama ${esc(participantName)}" title="Bacakan nama">🔊</button>` : ''}${isAdmin ? `<span class="participant-actions"><button type="button" class="edit-link" data-participant-date="${esc(p.id)}">Edit Tanggal</button><button type="button" class="edit-link" data-participant-edit="${esc(p.id)}">Edit</button><button type="button" class="edit-link danger-link" data-participant-delete="${esc(p.id)}">Hapus</button></span>` : ''}</div>`;
   }).join('') : '<div class="empty">Peserta tidak ditemukan untuk pencarian tersebut.</div>';
-  show('Daftar Peserta', `${isAdmin ? `<form id="participantForm" class="inline-admin-form"><label>Nomor peserta<input name="participant_no" type="number" min="1" step="1" required placeholder="Masukkan nomor peserta"></label><label>Nama peserta<input name="full_name" required maxlength="120" placeholder="Masukkan nama peserta"></label><button class="submit-button" type="submit">Tambah Peserta</button><p class="form-note" id="participantMessage" aria-live="polite"></p></form>` : '<p class="muted">Daftar nama peserta tambangan.</p>'}<div class="participant-search-tools"><input id="participantSearch" type="search" placeholder="Cari nama, nomor peserta, atau tahun (contoh: 2029)" aria-label="Cari nama, nomor peserta, atau tahun giliran"><select id="participantYearFilter" aria-label="Filter tahun giliran"><option value="">Semua tahun giliran</option>${years.map(y => `<option value="${y}">${y}</option>`).join('')}<option value="belum">Belum ditetapkan</option></select></div><div class="participant-speech-tools"><button type="button" class="participant-speech-button" id="speakVisibleParticipants">▶ Bacakan peserta yang tampil</button><button type="button" class="participant-speech-stop" id="stopParticipantSpeech">■ Hentikan</button></div><p class="form-note" id="participantSpeechStatus" aria-live="polite">Tekan ikon speaker untuk satu nama, atau bacakan daftar yang tampil.</p><div class="community-list" id="participantResults">${renderRows(rows)}</div><p class="form-note" id="participantCount">Menampilkan ${rows.length} dari ${rows.length} peserta aktif</p>`);
+  show('Daftar Peserta', `${isAdmin ? `<form id="participantForm" class="inline-admin-form"><label>Nomor peserta berikutnya<input name="participant_no" type="number" min="1" step="1" value="${nextParticipantNumber()}" readonly required><small class="muted">Nomor dibuat otomatis dan tidak memakai ulang nomor lama.</small></label><label>Nama peserta<input name="full_name" required maxlength="120" placeholder="Masukkan nama peserta"></label><button class="submit-button" type="submit">Tambah Peserta</button><p class="form-note" id="participantMessage" aria-live="polite"></p></form>` : '<p class="muted">Daftar nama peserta tambangan.</p>'}<div class="participant-search-tools"><input id="participantSearch" type="search" placeholder="Cari nama, nomor peserta, atau tahun (contoh: 2029)" aria-label="Cari nama, nomor peserta, atau tahun giliran"><select id="participantYearFilter" aria-label="Filter tahun giliran"><option value="">Semua tahun giliran</option>${years.map(y => `<option value="${y}">${y}</option>`).join('')}<option value="belum">Belum ditetapkan</option></select></div><div class="participant-speech-tools"><button type="button" class="participant-speech-button" id="speakVisibleParticipants">▶ Bacakan peserta yang tampil</button><button type="button" class="participant-speech-stop" id="stopParticipantSpeech">■ Hentikan</button></div><p class="form-note" id="participantSpeechStatus" aria-live="polite">Tekan ikon speaker untuk satu nama, atau bacakan daftar yang tampil.</p><div class="community-list" id="participantResults">${renderRows(rows)}</div><p class="form-note" id="participantCount">Menampilkan ${rows.length} dari ${rows.length} peserta aktif</p>`);
   const search = $('#participantSearch');
   const yearFilter = $('#participantYearFilter');
   const results = $('#participantResults');
@@ -216,10 +235,12 @@ function renderParticipants() {
     e.preventDefault();
     const btn = form.querySelector('button[type="submit"]');
     const message = $('#participantMessage');
-    const number = Number(form.elements.namedItem('participant_no').value);
     const name = form.elements.namedItem('full_name').value.trim();
-    if (!Number.isInteger(number) || number < 1) { message.textContent = 'Nomor peserta harus berupa angka bulat minimal 1.'; return; }
     if (!name) { message.textContent = 'Nama peserta wajib diisi.'; return; }
+    let number;
+    try { number = await getNextParticipantNumberFromDatabase(); }
+    catch (error) { message.textContent = 'Gagal menentukan nomor peserta: ' + (error?.message || 'Kesalahan database.'); return; }
+    form.elements.namedItem('participant_no').value = String(number);
     btn.disabled = true;
     message.textContent = 'Menyimpan peserta...';
     try {
@@ -230,6 +251,12 @@ function renderParticipants() {
       if (error) throw error;
       await loadCommunityData();
       renderParticipants();
+      const refreshedForm = $('#participantForm');
+      if (refreshedForm) {
+        refreshedForm.elements.namedItem('participant_no').value = String(nextParticipantNumber());
+        const refreshedMessage = $('#participantMessage');
+        if (refreshedMessage) refreshedMessage.textContent = `Peserta nomor ${number} berhasil ditambahkan.`;
+      }
     } catch (error) {
       message.textContent = 'Gagal menyimpan: ' + (error?.message || 'Terjadi kesalahan yang tidak diketahui.');
     } finally {
@@ -861,7 +888,11 @@ $('#simpleBody').addEventListener('click', async e => {
     else { await loadCommunityData(); renderParticipants(); }
     return;
   }
-  if (pd && isAdmin && confirm('Hapus peserta ini? Jadwal terkait mungkin perlu diperiksa.')) { const {error}=await db.from('participants').delete().eq('id',pd.dataset.participantDelete); if(error) alert('Gagal menghapus peserta: '+error.message); else { await loadCommunityData(); renderParticipants(); } }
+  if (pd && isAdmin && confirm('Nonaktifkan peserta ini dari daftar aktif? Riwayat jadwal tetap disimpan dan nomor peserta tidak akan digunakan ulang.')) {
+    const { error } = await db.from('participants').update({ is_active: false }).eq('id', pd.dataset.participantDelete);
+    if (error) alert('Gagal menghapus peserta dari daftar aktif: ' + error.message);
+    else { await loadCommunityData(); renderParticipants(); }
+  }
   if (sd && isAdmin && confirm('Hapus jadwal giliran ini?')) { const {error}=await db.from('duty_schedule').delete().eq('id',sd.dataset.scheduleDelete); if(error) alert('Gagal menghapus jadwal: '+error.message); else { await loadCommunityData(); renderSchedule(); } }
   if (nd && isAdmin && confirm('Hapus pemberitahuan ini?')) { const {error}=await db.from('announcements').delete().eq('id',nd.dataset.noticeDelete); if(error) alert(error.message); else renderAnnouncements(); }
   if (gd && isAdmin && confirm('Hapus foto ini?')) { const {error}=await db.from('gallery').delete().eq('id',gd.dataset.galleryDelete); if(error)alert(error.message); else renderGallery(); }
