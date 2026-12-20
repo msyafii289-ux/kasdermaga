@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>KAS DERMAGA</title><link rel="stylesheet" href="style.css?v=20261220-videoposition-left">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>KAS DERMAGA</title><link rel="stylesheet" href="style.css?v=20261220-layout-duty">
 </head>
 <body>
 <div id="kdWelcome" class="kd-welcome" aria-label="Halaman pembuka Kas Dermaga">
@@ -23,14 +23,22 @@
     <p class="kd-welcome-eyebrow">SISTEM INFORMASI & PENGELOLAAN TAMBANGAN</p>
     <h1>SELAMAT DATANG<br><em>DI KAS DERMAGA</em></h1>
     <p class="kd-welcome-subtitle">Transparansi, kebersamaan, dan pelayanan informasi untuk masyarakat.</p>
+    <section class="kd-current-duty" id="kdCurrentDuty" aria-live="polite">
+      <div class="kd-current-duty-kicker">🗓️ INFORMASI GILIRAN TAMBANGAN</div>
+      <strong class="kd-current-duty-name" id="kdCurrentDutyName">Memuat jadwal giliran...</strong>
+      <span class="kd-current-duty-date" id="kdCurrentDutyDate">Mohon tunggu</span>
+      <small class="kd-current-duty-status" id="kdCurrentDutyStatus"></small>
+    </section>
     <div class="kd-ramadan" aria-live="polite">
       <span class="kd-ramadan-label">🌙 MENUJU BULAN SUCI RAMADAN 1448 H</span>
       <div class="kd-countdown" id="kdRamadanCountdown"><div><b>--</b><small>HARI</small></div><div><b>--</b><small>JAM</small></div><div><b>--</b><small>MENIT</small></div><div><b>--</b><small>DETIK</small></div></div>
       <small class="kd-ramadan-note">Perkiraan awal Ramadan: 8 Februari 2027 · menunggu keputusan resmi.</small>
     </div>
-    <button type="button" class="kd-enter" id="kdEnter">MASUK SEKARANG <span>→</span></button>
-    <a class="kd-download-app" href="https://github.com/msyafii289-ux/kasdermaga/releases/download/v1.0.0/app-debug.apk" download aria-label="Download aplikasi Kas Dermaga untuk Android">⬇ DOWNLOAD APLIKASI ANDROID</a>
-    <p class="kd-install-note">Setelah selesai diunduh, buka file APK dan pilih Instal. Jika diminta, izinkan pemasangan aplikasi dari sumber ini.</p>
+    <div class="kd-welcome-actions">
+      <button type="button" class="kd-enter" id="kdEnter">MASUK SEKARANG <span>→</span></button>
+      <a class="kd-download-app" href="https://github.com/msyafii289-ux/kasdermaga/releases/download/v1.0.0/app-debug.apk" download aria-label="Download aplikasi Kas Dermaga untuk Android">⬇ DOWNLOAD APLIKASI ANDROID</a>
+      <p class="kd-install-note">Setelah selesai diunduh, buka file APK dan pilih Instal. Jika diminta, izinkan pemasangan aplikasi dari sumber ini.</p>
+    </div>
     <button type="button" class="kd-about-open" id="kdAboutOpen">Tentang Situs Ini</button>
     <div class="kd-anti-gambling"><strong>🚫 JAUHI JUDI ONLINE</strong><span>Jangan pertaruhkan masa depan. Lindungi keluarga dan gunakan uang untuk hal bermanfaat.</span></div>
     <div class="kd-powered">Powered by Aming</div>

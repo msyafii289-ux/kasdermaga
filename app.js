@@ -907,6 +907,26 @@ document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click',
 function exportCsv() { const rows = [['Tanggal', 'Jenis', 'Kategori', 'Keterangan', 'Nominal'], ...transactions.map(t => [t.date, t.type, t.category, t.note, t.amount])]; const csv = rows.map(r => r.map(v => '"' + String(v).replaceAll('"', '""') + '"').join(',')).join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' })); a.download = 'laporan-kas-dermaga.csv'; a.click(); URL.revokeObjectURL(a.href); }
 $('#todayLabel').textContent = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
+// Informasi giliran di halaman pembuka: hanya membaca jadwal yang sudah tersimpan.
+async function updateWelcomeDuty() {
+  const nameEl=document.getElementById('kdCurrentDutyName'), dateEl=document.getElementById('kdCurrentDutyDate'), statusEl=document.getElementById('kdCurrentDutyStatus');
+  if(!nameEl||!dateEl||!statusEl)return;
+  try {
+    const {data,error}=await db.from('duty_schedule').select('duty_date,participants(full_name)').order('duty_date',{ascending:true});
+    if(error)throw error;
+    const rows=(data||[]).filter(row=>row.duty_date).sort((a,b)=>a.duty_date.localeCompare(b.duty_date));
+    if(!rows.length){nameEl.textContent='Jadwal belum tersedia';dateEl.textContent='Silakan lihat menu Jadwal Giliran';statusEl.textContent='';return;}
+    const now=new Date(), todayKey=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+    let index=-1;for(let i=0;i<rows.length;i++){if(rows[i].duty_date<=todayKey)index=i;else break;}
+    let status='GILIRAN SAAT INI';if(index<0){index=0;status='GILIRAN BERIKUTNYA';}
+    const current=rows[index],start=new Date(current.duty_date+'T00:00:00');let end;
+    if(rows[index+1]){end=new Date(rows[index+1].duty_date+'T00:00:00');end.setDate(end.getDate()-1);}else{end=new Date(start);end.setDate(end.getDate()+6);}
+    const fmt=d=>d.toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'});
+    nameEl.textContent=current.participants?.full_name||'Nama peserta tidak ditemukan';dateEl.textContent=`${fmt(start)} – ${fmt(end)}`;statusEl.textContent=status;
+  } catch(err){console.error('Informasi giliran halaman pembuka:',err);nameEl.textContent='Informasi jadwal belum dapat dimuat';dateEl.textContent='Periksa koneksi internet lalu muat ulang halaman';statusEl.textContent='';}
+}
+updateWelcomeDuty();
+
 // Penghitung pengunjung unik per browser/perangkat
 async function updateVisitorCounter() {
   const display = document.getElementById('visitorCount');
