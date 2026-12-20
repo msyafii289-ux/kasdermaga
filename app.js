@@ -153,7 +153,7 @@ function speakParticipantNames(items) {
 }
 function participantTurnInfo(participantNo) {
   const no = Number(participantNo);
-  if (!Number.isInteger(no) || no < 1 || no > 324) return null;
+  if (!Number.isInteger(no) || no < 1 || no > 325) return null;
   // Jadwal tetap: peserta 001 mulai 22 Desember 2026, satu giliran = 7 hari.
   const start = new Date(Date.UTC(2026, 11, 22 + ((no - 1) * 7)));
   const end = new Date(start.getTime() + 6 * 86400000);
@@ -514,11 +514,8 @@ function renderInsurance() {
  const form=isAdmin?`<form id="insuranceForm" class="inline-admin-form"><h3>Catat dana asuransi</h3><label>Jenis transaksi<select name="type"><option>Pemasukan</option><option>Pengeluaran</option></select></label><label>Tanggal<input name="date" type="date" value="${today()}" required></label><label>Keterangan<input name="note" maxlength="250" required></label><label>Jumlah (Rp)<input name="amount" type="number" min="1" required></label><button class="submit-button">Simpan dana asuransi</button><p class="form-note" id="insuranceMessage"></p></form>`:'';
  const list=rows.length?rows.map(t=>`<article class="transaction"><div class="tx-icon ${t.type==='Pemasukan'?'in':'out'}">${t.type==='Pemasukan'?'↙':'↗'}</div><div class="tx-info"><b>${esc(t.category)}</b><small>${fmtDate(t.date)} · ${esc(t.note)}</small></div><div class="tx-side"><strong class="tx-amount ${t.type==='Pemasukan'?'in':'out'}">${t.type==='Pemasukan'?'+':'−'}${money(t.amount)}</strong>${isAdmin?`<div class="insurance-actions"><button type="button" class="edit-link" data-insurance-edit="${esc(t.id)}">Edit</button><button type="button" class="edit-link danger-link" data-insurance-delete="${esc(t.id)}">Hapus</button></div>`:''}</div></article>`).join(''):'<div class="empty">Belum ada riwayat dana asuransi.</div>';
  show('Dana Asuransi',`<div class="balance-card"><div class="balance-head"><span>Saldo Dana Asuransi</span><span>DANA KHUSUS</span></div><div class="balance">${money(x)}</div><div class="balance-foot"><span>Terpisah dari kas operasional</span></div></div>${form}<h3>Riwayat Dana Asuransi</h3>${list}`);
- document.querySelectorAll('[data-insurance-edit]').forEach(btn=>btn.onclick=()=>{
-  if(!isAdmin)return; const t=rows.find(r=>String(r.id)===String(btn.dataset.insuranceEdit)); if(!t)return;
-  show('Edit Dana Asuransi',`<form id="insuranceEditForm" class="inline-admin-form"><label>Jenis transaksi<select name="type"><option ${t.type==='Pemasukan'?'selected':''}>Pemasukan</option><option ${t.type==='Pengeluaran'?'selected':''}>Pengeluaran</option></select></label><label>Tanggal<input name="date" type="date" value="${esc(t.date)}" required></label><label>Keterangan<input name="note" maxlength="250" value="${esc(t.note)}" required></label><label>Jumlah (Rp)<input name="amount" type="number" min="1" value="${Number(t.amount)}" required></label><button class="submit-button">Simpan perubahan</button></form>`);
-  const ef=$('#insuranceEditForm'); ef.onsubmit=async e=>{e.preventDefault();if(!isAdmin)return;const b=ef.querySelector('button');b.disabled=true;const {error}=await db.from('transactions').update({type:ef.type.value,transaction_date:ef.date.value,description:ef.note.value.trim(),amount:Number(ef.amount.value)}).eq('id',t.id).eq('fund_type','insurance');b.disabled=false;if(error){alert('Gagal mengubah transaksi asuransi: '+error.message);return;}await loadTransactions();renderInsurance();};
- });
+ // Tombol Edit ditangani melalui event delegation pada #simpleBody agar tetap
+ // berfungsi walaupun isi dialog dibuat ulang secara dinamis.
  document.querySelectorAll('[data-insurance-delete]').forEach(btn=>btn.onclick=async()=>{if(!isAdmin||!confirm('Yakin ingin menghapus transaksi dana asuransi ini?'))return;const {error}=await db.from('transactions').delete().eq('id',btn.dataset.insuranceDelete).eq('fund_type','insurance');if(error){alert('Gagal menghapus transaksi asuransi: '+error.message);return;}await loadTransactions();renderInsurance();});
  const f=$('#insuranceForm'); if(f) f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('button');b.disabled=true;const {error}=await db.from('transactions').insert({type:f.type.value,transaction_date:f.date.value,category:'Dana Asuransi',description:f.note.value.trim(),amount:Number(f.amount.value),fund_type:'insurance',created_by:session.user.id});b.disabled=false;if(error){$('#insuranceMessage').textContent='Gagal menyimpan: '+error.message;return;}await loadTransactions();renderInsurance();};
 }
@@ -774,6 +771,27 @@ if (allMenusBtn) {
   };
 }
 $('#simpleBody').addEventListener('click', async e => {
+  const insuranceEditButton = e.target.closest('[data-insurance-edit]');
+  if (insuranceEditButton) {
+    if (!isAdmin) { alert('Silakan masuk sebagai admin untuk mengedit dana asuransi.'); return; }
+    const transaction = transactions.find(r => String(r.id) === String(insuranceEditButton.dataset.insuranceEdit) && r.fund_type === 'insurance');
+    if (!transaction) { alert('Data transaksi asuransi tidak ditemukan. Muat ulang menu Dana Asuransi.'); return; }
+    show('Edit Dana Asuransi', `<form id="insuranceEditForm" class="inline-admin-form"><label>Jenis transaksi<select name="type"><option ${transaction.type==='Pemasukan'?'selected':''}>Pemasukan</option><option ${transaction.type==='Pengeluaran'?'selected':''}>Pengeluaran</option></select></label><label>Tanggal<input name="date" type="date" value="${esc(transaction.date)}" required></label><label>Keterangan<input name="note" maxlength="250" value="${esc(transaction.note)}" required></label><label>Jumlah (Rp)<input name="amount" type="number" min="1" value="${Number(transaction.amount)}" required></label><button class="submit-button">Simpan perubahan</button><p class="form-note" id="insuranceEditMessage"></p></form>`);
+    const editForm = $('#insuranceEditForm');
+    editForm.onsubmit = async ev => {
+      ev.preventDefault();
+      if (!isAdmin) return;
+      const saveButton = editForm.querySelector('button');
+      const message = $('#insuranceEditMessage');
+      saveButton.disabled = true; message.textContent = 'Menyimpan perubahan...';
+      const { error } = await db.from('transactions').update({ type: editForm.elements.type.value, transaction_date: editForm.elements.date.value, description: editForm.elements.note.value.trim(), amount: Number(editForm.elements.amount.value) }).eq('id', transaction.id).eq('fund_type', 'insurance');
+      saveButton.disabled = false;
+      if (error) { message.textContent = 'Gagal mengubah transaksi: ' + error.message; return; }
+      await loadTransactions();
+      renderInsurance();
+    };
+    return;
+  }
   const speakOne = e.target.closest('[data-speak-name]');
   if (speakOne) { speakParticipantNames([{ no: speakOne.dataset.speakNo, name: speakOne.dataset.speakName }]); return; }
   if (e.target.closest('#speakVisibleParticipants')) {
