@@ -167,16 +167,13 @@ function renderParticipants() {
   const renderRows = filteredRows => filteredRows.length ? filteredRows.map((p) => {
     const no = Number(p.participant_no);
     const turn = participantTurnInfo(no);
-    const savedSchedule = dutySchedule.find(d => String(d.participant_id) === String(p.id));
-    const savedDate = savedSchedule?.duty_date || turn?.start || '';
-    const savedEnd = savedSchedule?.duty_date ? new Date(new Date(savedSchedule.duty_date + 'T00:00:00').getTime() + 6 * 86400000).toISOString().slice(0, 10) : turn?.end;
-    const formatDate = value => value ? new Date(value + 'T00:00:00').toLocaleDateString('id-ID', {day:'2-digit', month:'short', year:'numeric'}) : '';
-    const dayName = value => value ? new Date(value + 'T00:00:00').toLocaleDateString('id-ID', {weekday:'long'}) : '';
-    const turnText = savedDate ? `${dayName(savedDate)}, ${formatDate(savedDate)} – ${formatDate(savedEnd)}` : 'Jadwal belum ditetapkan';
-    const participantName = no === 325 ? '' : String(p.full_name || '');
-    return `<div class="community-row"><span class="row-number">${no}</span><div class="participant-main"><b>${esc(participantName)}</b><small class="participant-turn">${esc(turnText)}</small></div>${participantName ? `<button type="button" class="participant-speak-button" data-speak-name="${esc(participantName)}" data-speak-no="${no}" aria-label="Bacakan nama ${esc(participantName)}" title="Bacakan nama">🔊</button>` : ''}${isAdmin ? `<span class="participant-actions"><button type="button" class="edit-link" data-participant-schedule-edit="${esc(p.id)}">Edit Jadwal</button><button type="button" class="edit-link" data-participant-edit="${esc(p.id)}">Edit Nama</button><button type="button" class="edit-link danger-link" data-participant-delete="${esc(p.id)}">Hapus</button></span>` : ''}</div>`;
+    const assigned = dutySchedule.find(d => String(d.participant_id) === String(p.id));
+    const assignedDate = assigned?.duty_date ? new Date(assigned.duty_date + 'T00:00:00').toLocaleDateString('id-ID', {day:'2-digit', month:'long', year:'numeric'}) : '';
+    const turnText = assignedDate ? `Jadwal: ${assignedDate}` : (turn ? `Tahun ${turn.year} · ${turn.label}` : 'Tanggal jadwal belum ditetapkan');
+    const participantName = String(p.full_name || '');
+    return `<div class="community-row"><span class="row-number">${no}</span><div class="participant-main"><b>${esc(participantName)}</b><small class="participant-turn">${esc(turnText)}</small></div>${participantName ? `<button type="button" class="participant-speak-button" data-speak-name="${esc(participantName)}" data-speak-no="${no}" aria-label="Bacakan nama ${esc(participantName)}" title="Bacakan nama">🔊</button>` : ''}${isAdmin ? `<span class="participant-actions"><button type="button" class="edit-link" data-participant-date="${esc(p.id)}">Edit Tanggal</button><button type="button" class="edit-link" data-participant-edit="${esc(p.id)}">Edit</button><button type="button" class="edit-link danger-link" data-participant-delete="${esc(p.id)}">Hapus</button></span>` : ''}</div>`;
   }).join('') : '<div class="empty">Peserta tidak ditemukan untuk pencarian tersebut.</div>';
-  show('Daftar Peserta', `${isAdmin ? `<form id="participantForm" class="inline-admin-form"><label>Nama peserta<input name="full_name" required maxlength="120" placeholder="Masukkan nama peserta"></label><button class="submit-button">Tambah Peserta</button><p class="form-note" id="participantMessage"></p></form>` : '<p class="muted">Daftar nama peserta tambangan.</p>'}<div class="participant-search-tools"><input id="participantSearch" type="search" placeholder="Cari nama, nomor peserta, atau tahun (contoh: 2029)" aria-label="Cari nama, nomor peserta, atau tahun giliran"><select id="participantYearFilter" aria-label="Filter tahun giliran"><option value="">Semua tahun giliran</option>${years.map(y => `<option value="${y}">${y}</option>`).join('')}<option value="belum">Belum ditetapkan</option></select></div><div class="participant-speech-tools"><button type="button" class="participant-speech-button" id="speakVisibleParticipants">▶ Bacakan peserta yang tampil</button><button type="button" class="participant-speech-stop" id="stopParticipantSpeech">■ Hentikan</button></div><p class="form-note" id="participantSpeechStatus" aria-live="polite">Tekan ikon speaker untuk satu nama, atau bacakan daftar yang tampil.</p><div class="community-list" id="participantResults">${renderRows(rows)}</div><p class="form-note" id="participantCount">Menampilkan ${rows.length} dari ${rows.length} peserta aktif</p>`);
+  show('Daftar Peserta', `${isAdmin ? `<form id="participantForm" class="inline-admin-form"><label>Nomor peserta<input name="participant_no" type="number" min="1" max="325" step="1" required placeholder="Masukkan nomor peserta"></label><label>Nama peserta<input name="full_name" required maxlength="120" placeholder="Masukkan nama peserta"></label><button class="submit-button" type="submit">Tambah Peserta</button><p class="form-note" id="participantMessage" aria-live="polite"></p></form>` : '<p class="muted">Daftar nama peserta tambangan.</p>'}<div class="participant-search-tools"><input id="participantSearch" type="search" placeholder="Cari nama, nomor peserta, atau tahun (contoh: 2029)" aria-label="Cari nama, nomor peserta, atau tahun giliran"><select id="participantYearFilter" aria-label="Filter tahun giliran"><option value="">Semua tahun giliran</option>${years.map(y => `<option value="${y}">${y}</option>`).join('')}<option value="belum">Belum ditetapkan</option></select></div><div class="participant-speech-tools"><button type="button" class="participant-speech-button" id="speakVisibleParticipants">▶ Bacakan peserta yang tampil</button><button type="button" class="participant-speech-stop" id="stopParticipantSpeech">■ Hentikan</button></div><p class="form-note" id="participantSpeechStatus" aria-live="polite">Tekan ikon speaker untuk satu nama, atau bacakan daftar yang tampil.</p><div class="community-list" id="participantResults">${renderRows(rows)}</div><p class="form-note" id="participantCount">Menampilkan ${rows.length} dari ${rows.length} peserta aktif</p>`);
   const search = $('#participantSearch');
   const yearFilter = $('#participantYearFilter');
   const results = $('#participantResults');
@@ -198,15 +195,84 @@ function renderParticipants() {
   if (search) search.addEventListener('input', applyParticipantFilter);
   if (yearFilter) yearFilter.addEventListener('change', applyParticipantFilter);
   const form = $('#participantForm');
-  if (form) form.onsubmit = async e => { e.preventDefault(); const btn=form.querySelector('button'); btn.disabled=true; const {error}=await db.from('participants').insert({full_name:form.full_name.value.trim(),is_active:true}); btn.disabled=false; if(error){$('#participantMessage').textContent='Gagal menyimpan: '+error.message;return;} await loadCommunityData(); renderParticipants(); };
+  if (form) form.onsubmit = async e => {
+    e.preventDefault();
+    const btn = form.querySelector('button[type="submit"]');
+    const message = $('#participantMessage');
+    const number = Number(form.elements.namedItem('participant_no').value);
+    const name = form.elements.namedItem('full_name').value.trim();
+    if (!Number.isInteger(number) || number < 1 || number > 325) { message.textContent = 'Nomor peserta harus antara 1 sampai 325.'; return; }
+    if (!name) { message.textContent = 'Nama peserta wajib diisi.'; return; }
+    btn.disabled = true;
+    message.textContent = 'Menyimpan peserta...';
+    try {
+      const { data: existing, error: checkError } = await db.from('participants').select('id').eq('participant_no', number).limit(1);
+      if (checkError) throw checkError;
+      if (existing && existing.length) { message.textContent = 'Nomor peserta tersebut sudah digunakan. Silakan pilih nomor lain.'; return; }
+      const { error } = await db.from('participants').insert({ participant_no: number, full_name: name, is_active: true });
+      if (error) throw error;
+      await loadCommunityData();
+      renderParticipants();
+    } catch (error) {
+      message.textContent = 'Gagal menyimpan: ' + (error?.message || 'Terjadi kesalahan yang tidak diketahui.');
+    } finally {
+      if (btn.isConnected) btn.disabled = false;
+    }
+  };
 }
 function renderSchedule() {
   const rows = dutySchedule;
-  const list = rows.length ? rows.map(d => `<article class="schedule-row"><div class="schedule-date"><b>${new Date(d.duty_date+'T00:00:00').toLocaleDateString('id-ID',{day:'2-digit'})}</b><small>${new Date(d.duty_date+'T00:00:00').toLocaleDateString('id-ID',{month:'short',year:'numeric'})}</small></div><div class="schedule-info"><b>${esc(d.participants?.full_name || 'Peserta tidak ditemukan')}</b><small>${esc(d.shift_label || 'Giliran')}${d.notes ? ' · '+esc(d.notes) : ''}</small></div>${isAdmin ? `<button class="edit-link danger-link" data-schedule-delete="${esc(d.id)}">Hapus</button>` : ''}</article>`).join('') : '<div class="empty">Jadwal belum dimasukkan.</div>';
+  const list = rows.length ? rows.map(d => `<article class="schedule-row"><div class="schedule-date"><b>${new Date(d.duty_date+'T00:00:00').toLocaleDateString('id-ID',{day:'2-digit'})}</b><small>${new Date(d.duty_date+'T00:00:00').toLocaleDateString('id-ID',{month:'short',year:'numeric'})}</small></div><div class="schedule-info"><b>${esc(d.participants?.full_name || 'Peserta tidak ditemukan')}</b><small>${esc(d.shift_label || 'Giliran')}${d.notes ? ' · '+esc(d.notes) : ''}</small></div>${isAdmin ? `<span class="participant-actions"><button type="button" class="edit-link" data-schedule-edit="${esc(d.id)}">Edit</button><button type="button" class="edit-link danger-link" data-schedule-delete="${esc(d.id)}">Hapus</button></span>` : ''}</article>`).join('') : '<div class="empty">Jadwal belum dimasukkan.</div>';
   const options = participants.filter(p=>p.is_active!==false).map(p=>`<option value="${esc(p.id)}">${esc(p.full_name)}</option>`).join('');
-  show('Jadwal Giliran', `${isAdmin ? `<form id="scheduleForm" class="inline-admin-form"><label>Nama peserta<select name="participant_id" required>${options || '<option value="">Tambahkan peserta terlebih dahulu</option>'}</select></label><label>Tanggal giliran<input type="date" name="duty_date" required value="${today()}"></label><label>Keterangan giliran<input name="shift_label" maxlength="80" value="Giliran mingguan" required></label><label>Catatan (opsional)<input name="notes" maxlength="250" placeholder="Catatan tambahan"></label><button class="submit-button" ${options?'':'disabled'}>Tambah Jadwal</button><p class="form-note" id="scheduleMessage"></p></form>` : '<p class="muted">Jadwal giliran peserta tambangan.</p>'}<div class="community-list">${list}</div>`);
+  show('Jadwal Giliran', `${isAdmin ? `<form id="scheduleForm" class="inline-admin-form"><label>Nama peserta<select name="participant_id" required>${options || '<option value="">Tambahkan peserta terlebih dahulu</option>'}</select></label><label>Tanggal giliran<input type="date" name="duty_date" required value="${today()}"></label><label>Keterangan giliran<input name="shift_label" maxlength="80" value="Giliran mingguan" required></label><label>Catatan (opsional)<input name="notes" maxlength="250" placeholder="Catatan tambahan"></label><div class="form-actions"><button type="submit" class="submit-button" ${options?'':'disabled'} id="scheduleSubmit">Tambah Jadwal</button><button type="button" class="edit-link" id="scheduleCancelEdit" hidden>Batal edit</button></div><p class="form-note" id="scheduleMessage"></p></form>` : '<p class="muted">Jadwal giliran peserta tambangan.</p>'}<div class="community-list">${list}</div>`);
   const form=$('#scheduleForm');
-  if(form) form.onsubmit=async e=>{e.preventDefault();const btn=form.querySelector('button');btn.disabled=true;const {error}=await db.from('duty_schedule').insert({participant_id:form.participant_id.value,duty_date:form.duty_date.value,shift_label:form.shift_label.value.trim(),notes:form.notes.value.trim()||null});btn.disabled=false;if(error){$('#scheduleMessage').textContent='Gagal menyimpan: '+error.message;return;}await loadCommunityData();renderSchedule();};
+  if(!form) return;
+  const submit=form.querySelector('#scheduleSubmit');
+  const cancel=form.querySelector('#scheduleCancelEdit');
+  const message=$('#scheduleMessage');
+  let editingId = '';
+  const resetForm=()=>{
+    editingId='';
+    form.reset();
+    form.elements.duty_date.value=today();
+    form.elements.shift_label.value='Giliran mingguan';
+    submit.textContent='Tambah Jadwal';
+    cancel.hidden=true;
+    message.textContent='';
+  };
+  cancel.onclick=resetForm;
+  document.querySelectorAll('[data-schedule-edit]').forEach(button=>{
+    button.onclick=()=>{
+      const item=dutySchedule.find(row=>String(row.id)===String(button.dataset.scheduleEdit));
+      if(!item) return;
+      editingId=String(item.id);
+      form.elements.participant_id.value=String(item.participant_id);
+      form.elements.duty_date.value=item.duty_date;
+      form.elements.shift_label.value=item.shift_label || 'Giliran mingguan';
+      form.elements.notes.value=item.notes || '';
+      submit.textContent='Simpan Perubahan';
+      cancel.hidden=false;
+      message.textContent='Sedang mengedit jadwal '+(item.participants?.full_name || '')+'.';
+      form.scrollIntoView({behavior:'smooth',block:'center'});
+    };
+  });
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    submit.disabled=true;
+    const values={
+      participant_id:form.elements.participant_id.value,
+      duty_date:form.elements.duty_date.value,
+      shift_label:form.elements.shift_label.value.trim(),
+      notes:form.elements.notes.value.trim()||null
+    };
+    const result=editingId
+      ? await db.from('duty_schedule').update(values).eq('id',editingId)
+      : await db.from('duty_schedule').insert(values);
+    submit.disabled=false;
+    if(result.error){message.textContent='Gagal '+(editingId?'mengubah':'menyimpan')+' jadwal: '+result.error.message;return;}
+    await loadCommunityData();
+    renderSchedule();
+  };
 }
 
 function renderPolicy() {
@@ -447,13 +513,13 @@ function renderInsurance() {
  const x=rows.reduce((s,t)=>s+(t.type==='Pemasukan'?1:-1)*Number(t.amount),0);
  const form=isAdmin?`<form id="insuranceForm" class="inline-admin-form"><h3>Catat dana asuransi</h3><label>Jenis transaksi<select name="type"><option>Pemasukan</option><option>Pengeluaran</option></select></label><label>Tanggal<input name="date" type="date" value="${today()}" required></label><label>Keterangan<input name="note" maxlength="250" required></label><label>Jumlah (Rp)<input name="amount" type="number" min="1" required></label><button class="submit-button">Simpan dana asuransi</button><p class="form-note" id="insuranceMessage"></p></form>`:'';
  const list=rows.length?rows.map(t=>`<article class="transaction"><div class="tx-icon ${t.type==='Pemasukan'?'in':'out'}">${t.type==='Pemasukan'?'↙':'↗'}</div><div class="tx-info"><b>${esc(t.category)}</b><small>${fmtDate(t.date)} · ${esc(t.note)}</small></div><div class="tx-side"><strong class="tx-amount ${t.type==='Pemasukan'?'in':'out'}">${t.type==='Pemasukan'?'+':'−'}${money(t.amount)}</strong>${isAdmin?`<div class="insurance-actions"><button type="button" class="edit-link" data-insurance-edit="${esc(t.id)}">Edit</button><button type="button" class="edit-link danger-link" data-insurance-delete="${esc(t.id)}">Hapus</button></div>`:''}</div></article>`).join(''):'<div class="empty">Belum ada riwayat dana asuransi.</div>';
+ show('Dana Asuransi',`<div class="balance-card"><div class="balance-head"><span>Saldo Dana Asuransi</span><span>DANA KHUSUS</span></div><div class="balance">${money(x)}</div><div class="balance-foot"><span>Terpisah dari kas operasional</span></div></div>${form}<h3>Riwayat Dana Asuransi</h3>${list}`);
  document.querySelectorAll('[data-insurance-edit]').forEach(btn=>btn.onclick=()=>{
   if(!isAdmin)return; const t=rows.find(r=>String(r.id)===String(btn.dataset.insuranceEdit)); if(!t)return;
   show('Edit Dana Asuransi',`<form id="insuranceEditForm" class="inline-admin-form"><label>Jenis transaksi<select name="type"><option ${t.type==='Pemasukan'?'selected':''}>Pemasukan</option><option ${t.type==='Pengeluaran'?'selected':''}>Pengeluaran</option></select></label><label>Tanggal<input name="date" type="date" value="${esc(t.date)}" required></label><label>Keterangan<input name="note" maxlength="250" value="${esc(t.note)}" required></label><label>Jumlah (Rp)<input name="amount" type="number" min="1" value="${Number(t.amount)}" required></label><button class="submit-button">Simpan perubahan</button></form>`);
   const ef=$('#insuranceEditForm'); ef.onsubmit=async e=>{e.preventDefault();if(!isAdmin)return;const b=ef.querySelector('button');b.disabled=true;const {error}=await db.from('transactions').update({type:ef.type.value,transaction_date:ef.date.value,description:ef.note.value.trim(),amount:Number(ef.amount.value)}).eq('id',t.id).eq('fund_type','insurance');b.disabled=false;if(error){alert('Gagal mengubah transaksi asuransi: '+error.message);return;}await loadTransactions();renderInsurance();};
  });
  document.querySelectorAll('[data-insurance-delete]').forEach(btn=>btn.onclick=async()=>{if(!isAdmin||!confirm('Yakin ingin menghapus transaksi dana asuransi ini?'))return;const {error}=await db.from('transactions').delete().eq('id',btn.dataset.insuranceDelete).eq('fund_type','insurance');if(error){alert('Gagal menghapus transaksi asuransi: '+error.message);return;}await loadTransactions();renderInsurance();});
- show('Dana Asuransi',`<div class="balance-card"><div class="balance-head"><span>Saldo Dana Asuransi</span><span>DANA KHUSUS</span></div><div class="balance">${money(x)}</div><div class="balance-foot"><span>Terpisah dari kas operasional</span></div></div>${form}<h3>Riwayat Dana Asuransi</h3>${list}`);
  const f=$('#insuranceForm'); if(f) f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('button');b.disabled=true;const {error}=await db.from('transactions').insert({type:f.type.value,transaction_date:f.date.value,category:'Dana Asuransi',description:f.note.value.trim(),amount:Number(f.amount.value),fund_type:'insurance',created_by:session.user.id});b.disabled=false;if(error){$('#insuranceMessage').textContent='Gagal menyimpan: '+error.message;return;}await loadTransactions();renderInsurance();};
 }
 async function loadMedia(kind){const {data,error}=await db.from(kind).select('*').order('created_at',{ascending:false});if(error){console.error(error);return {data:[],error};}return {data:data||[],error:null};}
@@ -724,7 +790,7 @@ $('#simpleBody').addEventListener('click', async e => {
   if(report){const reason=prompt('Alasan melaporkan postingan ini:');if(reason&&reason.trim().length>=3){const {error}=await db.from('forum_reports').insert({post_id:Number(report.dataset.forumReport),reason:reason.trim().slice(0,500)});alert(error?'Laporan gagal dikirim: '+error.message:'Laporan sudah dikirim ke admin.');}return;}
   const replyForm=e.target.closest('[data-forum-reply-form]');if(replyForm){return;}
 
-  const ed = e.target.closest('[data-edit]'), del = e.target.closest('[data-delete]'), approve = e.target.closest('[data-approve]'), hide = e.target.closest('[data-hide]'), pe = e.target.closest('[data-participant-edit]'), pse = e.target.closest('[data-participant-schedule-edit]'), pd = e.target.closest('[data-participant-delete]'), sd = e.target.closest('[data-schedule-delete]'), nd = e.target.closest('[data-notice-delete]'), ne = e.target.closest('[data-notice-edit]'), gd=e.target.closest('[data-gallery-delete]'), spd=e.target.closest('[data-sponsor-delete]'), pdel=e.target.closest('[data-purchase-delete]');
+  const ed = e.target.closest('[data-edit]'), del = e.target.closest('[data-delete]'), approve = e.target.closest('[data-approve]'), hide = e.target.closest('[data-hide]'), pe = e.target.closest('[data-participant-edit]'), pdate = e.target.closest('[data-participant-date]'), pd = e.target.closest('[data-participant-delete]'), sd = e.target.closest('[data-schedule-delete]'), nd = e.target.closest('[data-notice-delete]'), ne = e.target.closest('[data-notice-edit]'), gd=e.target.closest('[data-gallery-delete]'), spd=e.target.closest('[data-sponsor-delete]'), pdel=e.target.closest('[data-purchase-delete]');
   const pinnedEdit = e.target.closest('[data-pinned-edit]');
   if (pinnedEdit && isAdmin) {
     const a = announcements.find(x => String(x.id) === String(pinnedEdit.dataset.pinnedEdit));
@@ -743,33 +809,38 @@ $('#simpleBody').addEventListener('click', async e => {
   if (del && isAdmin && confirm('Hapus transaksi ini?')) { const { error } = await db.from('transactions').delete().eq('id', del.dataset.delete); if (error) alert('Gagal menghapus: ' + error.message); else { await loadTransactions(); showTab('history'); } }
   if (approve && isAdmin) { const { error } = await db.from('comments').update({ status: 'approved' }).eq('id', approve.dataset.approve); if (error) alert(error.message); else renderComments(); }
   if (hide && isAdmin) { const { error } = await db.from('comments').update({ status: 'hidden' }).eq('id', hide.dataset.hide); if (error) alert(error.message); else renderComments(); }
+  if (pdate && isAdmin) {
+    const participant = participants.find(p => String(p.id) === String(pdate.dataset.participantDate));
+    if (!participant) return;
+    const current = dutySchedule.find(d => String(d.participant_id) === String(participant.id));
+    const revisedDate = prompt(`Masukkan tanggal jadwal untuk peserta nomor ${participant.participant_no} (${participant.full_name}). Format YYYY-MM-DD:`, current?.duty_date || '');
+    if (revisedDate === null) return;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(revisedDate.trim()) || Number.isNaN(new Date(revisedDate.trim() + 'T00:00:00').getTime())) { alert('Tanggal tidak valid. Gunakan format YYYY-MM-DD, contoh 2027-01-05.'); return; }
+    const values = { participant_id: participant.id, duty_date: revisedDate.trim(), shift_label: current?.shift_label || 'Giliran mingguan', notes: current?.notes || null };
+    const result = current
+      ? await db.from('duty_schedule').update({ duty_date: values.duty_date }).eq('id', current.id)
+      : await db.from('duty_schedule').insert(values);
+    if (result.error) alert('Gagal menyimpan tanggal jadwal: ' + result.error.message);
+    else { await loadCommunityData(); renderParticipants(); }
+    return;
+  }
   if (pe && isAdmin) {
     const participant = participants.find(p => String(p.id) === String(pe.dataset.participantEdit));
     if (!participant) return;
+    const revisedNoText = prompt('Edit nomor peserta (1–325):', String(participant.participant_no ?? ''));
+    if (revisedNoText === null) return;
+    const revisedNo = Number(revisedNoText.trim());
+    if (!Number.isInteger(revisedNo) || revisedNo < 1 || revisedNo > 325) { alert('Nomor peserta harus berupa angka 1 sampai 325.'); return; }
     const revisedName = prompt('Edit nama peserta:', participant.full_name || '');
     if (revisedName === null) return;
     const cleanName = revisedName.trim();
     if (!cleanName) { alert('Nama peserta tidak boleh kosong.'); return; }
     if (cleanName.length > 120) { alert('Nama maksimal 120 karakter.'); return; }
-    const { error } = await db.from('participants').update({ full_name: cleanName }).eq('id', participant.id);
-    if (error) alert('Gagal mengubah nama peserta: ' + error.message);
-    else { await loadCommunityData(); renderParticipants(); }
-    return;
-  }
-  if (pse && isAdmin) {
-    const participant = participants.find(p => String(p.id) === String(pse.dataset.participantScheduleEdit));
-    if (!participant) return;
-    const existing = dutySchedule.find(d => String(d.participant_id) === String(participant.id));
-    const baseTurn = participantTurnInfo(participant.participant_no);
-    const defaultDate = existing?.duty_date || baseTurn?.start || today();
-    const newDate = prompt(`Masukkan tanggal mulai jadwal untuk ${participant.full_name} (YYYY-MM-DD):`, defaultDate);
-    if (newDate === null) return;
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(newDate) || Number.isNaN(new Date(newDate + 'T00:00:00').getTime())) { alert('Format tanggal tidak valid. Gunakan YYYY-MM-DD.'); return; }
-    const payload = { participant_id: participant.id, duty_date: newDate, shift_label: existing?.shift_label || 'Giliran mingguan', notes: existing?.notes || null };
-    const result = existing
-      ? await db.from('duty_schedule').update({ duty_date: newDate }).eq('id', existing.id)
-      : await db.from('duty_schedule').insert(payload);
-    if (result.error) alert('Gagal menyimpan jadwal: ' + result.error.message);
+    const { data: duplicate, error: checkError } = await db.from('participants').select('id').eq('participant_no', revisedNo).neq('id', participant.id).limit(1);
+    if (checkError) { alert('Gagal memeriksa nomor peserta: ' + checkError.message); return; }
+    if (duplicate && duplicate.length) { alert('Nomor peserta tersebut sudah digunakan peserta lain.'); return; }
+    const { error } = await db.from('participants').update({ participant_no: revisedNo, full_name: cleanName }).eq('id', participant.id);
+    if (error) alert('Gagal mengubah peserta: ' + error.message);
     else { await loadCommunityData(); renderParticipants(); }
     return;
   }
