@@ -214,6 +214,36 @@ function renderParticipants() {
   const yearFilter = $('#participantYearFilter');
   const results = $('#participantResults');
   const count = $('#participantCount');
+  // Ambil total aktif langsung dari Supabase agar angka ringkasan tidak bergantung
+  // pada panjang array tampilan yang mungkin tertinggal setelah pemuatan ulang.
+  let totalActiveCount = rows.length;
+  const refreshParticipantTotal = async () => {
+    if (!count) return;
+    try {
+      const result = await db.from('participants')
+        .select('id', { count: 'exact', head: true })
+        .or('is_active.eq.true,is_active.is.null')
+        .gte('participant_no', 1);
+      if (result.error) throw result.error;
+      if (Number.isFinite(result.count)) totalActiveCount = result.count;
+    } catch (error) {
+      console.error('Gagal memperbarui jumlah peserta aktif:', error);
+      // Jika hitungan server gagal, pertahankan hitungan dari data yang berhasil dimuat.
+      totalActiveCount = rows.length;
+    }
+    const query = (search?.value || '').trim().toLocaleLowerCase('id-ID');
+    const selectedYear = yearFilter?.value || '';
+    const visibleCount = rows.filter(p => {
+      const no = Number(p.participant_no);
+      const turn = participantTurnInfo(no);
+      const searchable = `${no} ${p.full_name || ''} ${turn?.year || ''} ${turn?.label || ''}`.toLocaleLowerCase('id-ID');
+      const matchesText = !query || searchable.includes(query);
+      const matchesYear = !selectedYear || (selectedYear === 'belum' ? !turn : String(turn?.year || '') === selectedYear);
+      return matchesText && matchesYear;
+    }).length;
+    count.textContent = `Menampilkan ${visibleCount} dari ${totalActiveCount} peserta aktif`;
+  };
+  refreshParticipantTotal();
   const applyParticipantFilter = () => {
     const query = (search?.value || '').trim().toLocaleLowerCase('id-ID');
     const selectedYear = yearFilter?.value || '';
@@ -226,7 +256,7 @@ function renderParticipants() {
       return matchesText && matchesYear;
     });
     if (results) results.innerHTML = renderRows(filtered);
-    if (count) count.textContent = `Menampilkan ${filtered.length} dari ${rows.length} peserta aktif`;
+    if (count) count.textContent = `Menampilkan ${filtered.length} dari ${totalActiveCount} peserta aktif`;
   };
   if (search) search.addEventListener('input', applyParticipantFilter);
   if (yearFilter) yearFilter.addEventListener('change', applyParticipantFilter);
