@@ -565,232 +565,539 @@ button:disabled { opacity: .55; cursor: not-allowed; }
 @media(max-height:760px){.kd-current-duty{padding:9px 12px;margin-bottom:10px}.kd-current-duty-name{font-size:15px}}
 
 
-/* ==========================================================
-   KAS DERMAGA — penyegaran tampilan MOBILE saja
-   Desktop (min-width: 600px) tetap menggunakan desain lama.
-   Tidak mengubah JavaScript, database, login, atau alur fitur.
-   ========================================================== */
+
+/* KAS DERMAGA — MOBILE REFERENCE LAYOUT ONLY
+   All additions below are scoped to <=599px.
+   Existing desktop CSS and application logic are retained. */
+
+.kd-brand-title, .kd-brand-location, .kd-brand-menu { display: none; }
+
 @media screen and (max-width: 599px) {
   .kd-welcome {
     padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+    display: grid;
     place-items: start center;
-    background:
-      radial-gradient(ellipse at 8% 12%, rgba(0, 211, 255, .15), transparent 34%),
-      radial-gradient(ellipse at 95% 45%, rgba(255, 0, 214, .13), transparent 34%),
-      #04182d;
+    overflow: hidden;
+    background: #03172d;
   }
-
   .kd-welcome-video {
-    object-position: 56% center;
-    filter: saturate(1.13) brightness(.78);
+    object-fit: cover;
+    object-position: center 38%;
+    filter: brightness(.78) saturate(1.2);
   }
-
   .kd-welcome-shade {
-    background:
-      linear-gradient(180deg, rgba(2, 15, 32, .28), rgba(2, 16, 34, .76) 31%, rgba(2, 13, 29, .97) 78%),
-      linear-gradient(90deg, rgba(0, 220, 255, .07), transparent 48%, rgba(255, 0, 214, .07));
+    background: linear-gradient(180deg, rgba(2,13,31,.12) 0%, rgba(2,15,33,.22) 23%, rgba(2,15,33,.87) 49%, #03172d 100%);
   }
-
   .kd-welcome-content {
     width: 100%;
     max-width: 520px;
     max-height: 100%;
     overflow-y: auto;
-    padding: 2px 3px 14px;
+    box-sizing: border-box;
+    padding: 2px 1px 13px;
     text-align: center;
     scrollbar-width: none;
   }
   .kd-welcome-content::-webkit-scrollbar { display: none; }
 
-  /* Logo dan lokasi sejajar di bagian atas */
+  /* One compact header: original KD mark, title, location, menu */
   .kd-welcome-brand {
     width: 100%;
-    min-height: 68px;
+    min-height: 100px;
     box-sizing: border-box;
-    justify-content: flex-start;
-    text-align: left;
-    gap: 11px;
-    margin: 2px 0 14px;
-    padding: 8px 12px;
-    border: 1px solid rgba(0, 218, 255, .8);
-    border-right-color: rgba(255, 0, 220, .85);
-    border-radius: 18px;
-    background: rgba(3, 23, 45, .78);
-    box-shadow: 0 0 9px rgba(0, 218, 255, .55), inset 0 0 15px rgba(0, 218, 255, .08);
+    display: grid;
+    grid-template-columns: 82px minmax(0,1fr) 1px minmax(0,1.08fr) 42px;
+    align-items: center;
+    gap: 7px;
+    margin: 0 auto 245px;
+    padding: 8px;
+    border: 2px solid #00dfff;
+    border-right-color: #ff36df;
+    border-radius: 25px;
+    background: rgba(2,19,42,.93);
+    box-shadow: 0 0 12px rgba(0,220,255,.52), 0 0 15px rgba(255,0,220,.18);
   }
-
-  .kd-welcome-brand span {
-    flex: 0 0 54px;
-    width: 54px;
-    height: 54px;
-    border-radius: 12px;
-    background: #071d38 url("icon-192.png") center / cover no-repeat;
+  .kd-welcome-brand .kd-brand-mark {
+    width: 76px;
+    height: 76px;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    border: 2px solid #ffd34e;
+    border-radius: 50%;
+    background: #071b35 url("./icon-192.png") center / cover no-repeat;
     color: transparent;
     font-size: 0;
-    box-shadow: 0 0 10px rgba(0, 211, 255, .25);
+    overflow: hidden;
+    box-shadow: 0 0 9px rgba(255,203,57,.42);
   }
-
-  .kd-welcome-brand small {
-    display: block;
+  .kd-welcome-brand .kd-brand-title {
+    display: flex;
     min-width: 0;
-    font-size: 10px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    text-align: left;
+  }
+  .kd-welcome-brand .kd-brand-title strong {
+    color: #f5f8ff;
+    font-size: clamp(13px,4.1vw,19px);
+    line-height: 1.05;
+    font-weight: 900;
+    font-style: italic;
+    white-space: nowrap;
+  }
+  .kd-welcome-brand .kd-brand-title small {
+    display: inline-block;
+    padding: 4px 7px;
+    border-radius: 20px;
+    background: linear-gradient(90deg,#ffe36b,#ffb91f);
+    color: #111827;
+    font-size: clamp(6px,1.8vw,8px);
+    line-height: 1.1;
+    font-weight: 900;
+    white-space: nowrap;
+  }
+  .kd-welcome-brand .kd-brand-location {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 5px;
+    padding-left: 7px;
+    border-left: 1px solid #ffd34e;
+    color: #f6f9ff;
+    text-align: left;
+    font-size: clamp(7px,2.25vw,10px);
     line-height: 1.45;
-    letter-spacing: .35px;
-    color: #eaf7ff;
+    font-weight: 800;
+    white-space: nowrap;
   }
-  .kd-welcome-brand small::before {
-    content: "KAS DERMAGA";
+  .kd-welcome-brand .kd-brand-pin {
+    color: #ffc928;
+    font-size: 20px;
+    line-height: 1;
+    text-shadow: 0 0 8px rgba(255,196,30,.6);
+  }
+  .kd-welcome-brand .kd-brand-menu {
+    display: flex;
+    width: 39px;
+    height: 56px;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid #5b8dbb;
+    border-radius: 12px;
+    background: rgba(4,26,52,.95);
+  }
+  .kd-welcome-brand .kd-brand-menu i {
     display: block;
-    margin-bottom: 3px;
-    color: #ffd45f;
-    font: 800 15px/1.2 Manrope, "DM Sans", sans-serif;
-    letter-spacing: .4px;
-  }
-
-  /* Hilangkan judul sambutan besar agar halaman lebih ringkas */
-  .kd-welcome-content h1,
-  .kd-welcome-subtitle {
-    display: none;
+    width: 25px;
+    height: 2px;
+    border-radius: 2px;
+    background: #fff;
   }
 
   .kd-welcome-eyebrow {
     display: block;
-    margin: 0 auto 13px;
-    max-width: 96%;
-    padding: 10px 12px;
-    border: 1px solid #00d9ff;
-    border-right-color: #ff32dc;
-    border-radius: 12px;
-    color: #f4fbff;
-    background: rgba(3, 25, 49, .82);
-    box-shadow: 0 0 12px rgba(0, 213, 255, .35);
-    font-size: 10px;
-    line-height: 1.4;
-    letter-spacing: .7px;
+    width: calc(100% - 28px);
+    box-sizing: border-box;
+    margin: 0 auto 24px;
+    padding: 11px 8px;
+    border: 2px solid #00dcff;
+    border-right-color: #ff35df;
+    border-radius: 14px;
+    background: rgba(2,22,45,.96);
+    color: #f7fbff;
+    font-size: clamp(10px,3vw,13px);
+    line-height: 1.35;
+    letter-spacing: .3px;
+    font-weight: 900;
+    box-shadow: 0 0 12px rgba(0,220,255,.5), 0 0 13px rgba(255,0,220,.3);
   }
+  .kd-welcome-content h1, .kd-welcome-subtitle { display: none; }
 
   .kd-current-duty {
     width: 100%;
     max-width: none;
-    margin: 0 auto 12px;
-    padding: 15px 12px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
     gap: 7px;
-    border: 1px solid #00d9ff;
-    border-right-color: #ff36df;
-    border-radius: 17px;
-    background: linear-gradient(135deg, rgba(4, 42, 69, .94), rgba(13, 19, 54, .94));
-    box-shadow: 0 0 13px rgba(0, 215, 255, .35), 0 0 16px rgba(255, 0, 210, .18);
+    margin: 0 auto 15px;
+    padding: 17px 14px;
+    border: 2px solid #00dcff;
+    border-right-color: #ff35df;
+    border-radius: 22px;
+    background: linear-gradient(130deg,rgba(3,42,68,.97),rgba(10,18,49,.97));
+    box-shadow: 0 0 14px rgba(0,220,255,.45),0 0 15px rgba(255,0,220,.24);
   }
   .kd-current-duty-kicker {
-    color: #f8d66c;
-    font-size: 10px;
-    line-height: 1.4;
-    letter-spacing: .45px;
+    color: #f7faff;
+    font-size: clamp(11px,3.4vw,15px);
+    font-weight: 800;
+    line-height: 1.35;
   }
   .kd-current-duty-name {
-    color: #ffd34e;
-    font-size: clamp(18px, 5vw, 23px);
+    color: #ffd13e;
+    font-size: clamp(21px,6.2vw,29px);
+    line-height: 1.1;
+    font-weight: 900;
+    font-style: italic;
   }
   .kd-current-duty-date {
-    font-size: 11px;
-    line-height: 1.5;
+    color: #f4f8ff;
+    font-size: clamp(10px,3.1vw,14px);
+    line-height: 1.45;
     text-align: center;
   }
-  .kd-current-duty-status { font-size: 10px; }
+  .kd-current-duty-status { color: #ffe28a; font-size: 10px; }
 
   .kd-ramadan {
     width: 100%;
     max-width: none;
-    margin: 0 auto 13px;
-    padding: 13px 9px;
-    border: 1px solid #00d9ff;
-    border-right-color: #ff36df;
-    border-radius: 17px;
-    background: rgba(3, 28, 52, .88);
-    box-shadow: 0 0 12px rgba(0, 215, 255, .28), 0 0 14px rgba(255, 0, 210, .15);
+    box-sizing: border-box;
+    margin: 0 auto 15px;
+    padding: 15px 10px 13px;
+    border: 2px solid #00dcff;
+    border-right-color: #ff35df;
+    border-radius: 22px;
+    background: rgba(3,28,53,.96);
+    box-shadow: 0 0 14px rgba(0,220,255,.4),0 0 15px rgba(255,0,220,.2);
   }
   .kd-ramadan-label {
     display: block;
-    font-size: 10px;
-    line-height: 1.5;
-    color: #fff1b5;
+    color: #f8faff;
+    font-size: clamp(11px,3.5vw,15px);
+    line-height: 1.4;
+    font-weight: 900;
   }
-  .kd-countdown { gap: 6px; margin: 11px 0 7px; }
+  .kd-countdown {
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 7px;
+    margin: 13px 0 8px;
+  }
   .kd-countdown div {
     min-width: 0;
-    padding: 9px 2px;
-    border: 1px solid #00d9ff;
-    border-radius: 11px;
-    background: linear-gradient(145deg, rgba(8, 58, 87, .92), rgba(7, 25, 53, .96));
-    box-shadow: 0 0 8px rgba(0, 213, 255, .3);
+    padding: 10px 2px 8px;
+    border: 2px solid #00dcff;
+    border-right-color: #ff35df;
+    border-radius: 15px;
+    background: linear-gradient(145deg,rgba(7,55,83,.98),rgba(4,22,48,.98));
+    box-shadow: 0 0 9px rgba(0,220,255,.35);
   }
-  .kd-countdown b { font-size: clamp(18px, 6vw, 25px); color: #fff; }
-  .kd-countdown small { font-size: 8px; }
-  .kd-ramadan-note { display: block; font-size: 9px; line-height: 1.45; }
+  .kd-countdown b {
+    display: block;
+    color: #f6faff;
+    font-size: clamp(21px,7vw,32px);
+    line-height: 1.05;
+    font-weight: 900;
+  }
+  .kd-countdown small {
+    display: block;
+    margin-top: 3px;
+    color: #f3f8ff;
+    font-size: clamp(8px,2.6vw,11px);
+    font-weight: 800;
+  }
+  .kd-ramadan-note {
+    display: block;
+    color: #edf5ff;
+    font-size: clamp(8px,2.5vw,10px);
+    line-height: 1.4;
+  }
 
-  .kd-welcome-actions { width: 100%; max-width: none; gap: 10px; }
+  .kd-welcome-actions {
+    width: 100%;
+    max-width: none;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    justify-items: stretch;
+  }
   .kd-welcome-actions .kd-enter,
   .kd-welcome-actions .kd-download-app {
-    min-height: 53px;
-    border-radius: 15px;
-    font-size: 13px;
-    box-shadow: 0 0 12px rgba(0, 210, 255, .28);
+    width: 100%;
+    min-height: 57px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border-radius: 30px;
+    font-size: clamp(13px,4vw,18px);
+    font-weight: 900;
   }
   .kd-welcome-actions .kd-enter {
-    color: #111b2a;
-    border: 1px solid #ffe58a;
-    background: linear-gradient(110deg, #ffe66d, #ffb51d 55%, #ffd84b);
-    box-shadow: 0 0 12px rgba(255, 195, 42, .42);
+    color: #101b2c;
+    border: 2px solid #ffe16b;
+    background: linear-gradient(110deg,#ffe96e,#ffb51d 55%,#ffdc4d);
+    box-shadow: 0 0 14px rgba(255,195,42,.48);
   }
   .kd-welcome-actions .kd-download-app {
-    color: #09233e;
-    border: 1px solid #a8edff;
-    background: linear-gradient(110deg, #eafaff, #9bdcff 55%, #d9f6ff);
+    color: #071d35;
+    border: 2px solid #a8edff;
+    background: linear-gradient(110deg,#e8faff,#9bdcff 55%,#d8f5ff);
+    box-shadow: 0 0 13px rgba(0,220,255,.4);
   }
-  .kd-install-note {
+  .kd-welcome-actions .kd-install-note {
+    margin: 0 auto 3px;
+    color: #f1f7ff;
     font-size: 10px;
     line-height: 1.5;
-    margin: 0 auto 3px !important;
   }
 
   .kd-about-open {
+    display: block;
     width: 100%;
     max-width: none;
-    min-height: 45px;
-    margin: 10px auto 12px;
-    border: 1px solid #00d9ff;
-    border-right-color: #ff36df;
-    border-radius: 14px;
-    background: rgba(3, 30, 57, .88);
-    box-shadow: 0 0 10px rgba(0, 215, 255, .25);
+    min-height: 48px;
+    box-sizing: border-box;
+    margin: 12px auto 14px;
+    padding: 10px 14px;
+    border: 2px solid #00dcff;
+    border-right-color: #ff35df;
+    border-radius: 30px;
+    background: rgba(3,27,52,.95);
     color: #fff;
-    font-size: 12px;
+    font-size: 14px;
+    font-weight: 900;
+    box-shadow: 0 0 12px rgba(0,220,255,.32),0 0 12px rgba(255,0,220,.2);
   }
-
   .kd-anti-gambling {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
     width: 100%;
     max-width: none;
-    padding: 13px 12px;
-    border: 1px solid #ff5471;
-    border-radius: 15px;
-    background: linear-gradient(120deg, rgba(123, 8, 31, .97), rgba(190, 12, 39, .96));
-    box-shadow: 0 0 12px rgba(255, 27, 72, .32);
+    box-sizing: border-box;
+    margin: 0 auto;
+    padding: 15px 12px;
+    border: 2px solid #ff4d72;
+    border-radius: 20px;
+    background: linear-gradient(120deg,rgba(139,8,33,.98),rgba(201,12,45,.98));
+    box-shadow: 0 0 14px rgba(255,25,70,.4);
   }
-  .kd-anti-gambling strong { font-size: 13px; }
-  .kd-anti-gambling span { font-size: 10px; line-height: 1.5; }
-
-  .kd-powered {
-    margin: 14px 0 5px;
+  .kd-anti-gambling strong {
     color: #fff;
-    font-size: 12px;
-    letter-spacing: .5px;
-    text-shadow: 0 0 8px rgba(0, 215, 255, .35);
+    font-size: clamp(14px,4vw,18px);
+    line-height: 1.3;
   }
-
-  .kd-about-dialog { width: calc(100% - 24px); }
+  .kd-anti-gambling span {
+    color: #fff3f5;
+    font-size: clamp(10px,3vw,13px);
+    line-height: 1.5;
+  }
+  .kd-powered {
+    margin: 17px 0 8px;
+    color: #f6f8ff;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .3px;
+    text-shadow: 0 0 8px rgba(0,220,255,.4);
+  }
+}
+@media screen and (max-width:599px) and (prefers-reduced-motion:reduce) {
+  .kd-welcome-video { animation: none !important; }
 }
 
-/* Preferensi gerak pengguna tetap dihormati */
-@media screen and (max-width: 599px) and (prefers-reduced-motion: reduce) {
-  .kd-welcome-video { animation: none !important; }
+
+/* FINAL OVERRIDE — HALAMAN PEMBUKA MOBILE SAHAJA
+   Diletakkan paling akhir agar mengatasi aturan mobile lama yang bertumpuk.
+   Tidak menyentuh dashboard, desktop, atau logika aplikasi. */
+@media screen and (max-width: 599px) {
+  #kdWelcome { padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)) !important; }
+  #kdWelcome .kd-welcome-content { width:100% !important; max-width:520px !important; padding:2px 1px 16px !important; overflow-x:hidden !important; overflow-y:auto !important; }
+  #kdWelcome .kd-welcome-brand {
+    width:100% !important; min-height:88px !important; height:auto !important;
+    margin:0 auto 180px !important; padding:8px 9px !important;
+    display:grid !important; grid-template-columns:54px minmax(0,1fr) minmax(0,1.08fr) 32px !important;
+    align-items:center !important; gap:6px !important; box-sizing:border-box !important;
+    border:2px solid #00dfff !important; border-right-color:#ff36df !important;
+    border-radius:23px !important; background:rgba(2,19,42,.95) !important;
+    box-shadow:0 0 12px rgba(0,220,255,.5),0 0 15px rgba(255,0,220,.2) !important;
+  }
+  #kdWelcome .kd-welcome-brand .kd-brand-mark {
+    display:grid !important; width:50px !important; height:50px !important; min-width:50px !important;
+    padding:0 !important; margin:0 !important; border:2px solid #ffd34e !important; border-radius:50% !important;
+    background:#071b35 url('./icon-192.png') center/cover no-repeat !important;
+    color:transparent !important; font-size:0 !important; overflow:hidden !important;
+  }
+  #kdWelcome .kd-welcome-brand .kd-brand-title { display:flex !important; min-width:0 !important; flex-direction:column !important; align-items:flex-start !important; gap:5px !important; text-align:left !important; }
+  #kdWelcome .kd-welcome-brand .kd-brand-title strong { display:block !important; color:#f5f8ff !important; font-size:clamp(12px,3.6vw,18px) !important; line-height:1.05 !important; white-space:nowrap !important; }
+  #kdWelcome .kd-welcome-brand .kd-brand-title small { display:inline-block !important; max-width:100% !important; padding:4px 6px !important; border-radius:20px !important; background:linear-gradient(90deg,#ffe36b,#ffb91f) !important; color:#111827 !important; font-size:clamp(6px,1.65vw,8px) !important; line-height:1.1 !important; letter-spacing:0 !important; white-space:nowrap !important; }
+  #kdWelcome .kd-welcome-brand .kd-brand-location { display:flex !important; min-width:0 !important; align-items:center !important; gap:5px !important; padding:0 0 0 7px !important; border:0 !important; border-left:2px solid #ffd34e !important; color:#f6f9ff !important; text-align:left !important; font-size:clamp(7px,2vw,10px) !important; line-height:1.4 !important; font-weight:800 !important; white-space:normal !important; }
+  /* Reset inherited .kd-welcome-brand span so pin/address are not rendered as extra logos */
+  #kdWelcome .kd-welcome-brand .kd-brand-pin { display:inline-block !important; flex:0 0 auto !important; width:auto !important; height:auto !important; margin:0 !important; padding:0 !important; border:0 !important; border-radius:0 !important; background:none !important; color:#ffc928 !important; font-size:18px !important; line-height:1 !important; }
+  #kdWelcome .kd-welcome-brand .kd-brand-address { display:block !important; flex:1 1 auto !important; width:auto !important; height:auto !important; min-width:0 !important; margin:0 !important; padding:0 !important; border:0 !important; border-radius:0 !important; background:none !important; color:#f6f9ff !important; font-size:inherit !important; line-height:inherit !important; font-weight:inherit !important; }
+  #kdWelcome .kd-welcome-brand .kd-brand-menu { display:flex !important; width:31px !important; height:44px !important; padding:0 !important; margin:0 !important; flex-direction:column !important; justify-content:center !important; align-items:center !important; gap:6px !important; border:1px solid #5b8dbb !important; border-radius:10px !important; background:rgba(4,26,52,.95) !important; }
+  #kdWelcome .kd-welcome-brand .kd-brand-menu i { display:block !important; width:21px !important; height:2px !important; border:0 !important; border-radius:2px !important; background:#fff !important; }
+  #kdWelcome .kd-welcome-eyebrow { width:calc(100% - 24px) !important; margin:0 auto 16px !important; padding:10px 7px !important; font-size:clamp(9px,2.8vw,13px) !important; letter-spacing:.2px !important; }
+  #kdWelcome .kd-welcome-content h1, #kdWelcome .kd-welcome-subtitle { display:none !important; }
+  #kdWelcome .kd-current-duty, #kdWelcome .kd-ramadan { width:100% !important; max-width:none !important; box-sizing:border-box !important; }
+  #kdWelcome .kd-countdown { grid-template-columns:repeat(4,minmax(0,1fr)) !important; gap:6px !important; }
+  #kdWelcome .kd-welcome-actions { width:100% !important; max-width:none !important; }
+  #kdWelcome .kd-welcome-actions .kd-enter, #kdWelcome .kd-welcome-actions .kd-download-app { width:100% !important; min-height:54px !important; }
+}
+@media screen and (max-width: 380px) {
+  #kdWelcome .kd-welcome-brand { grid-template-columns:48px minmax(0,1fr) minmax(0,1.03fr) 29px !important; gap:4px !important; padding:6px !important; }
+  #kdWelcome .kd-welcome-brand .kd-brand-mark { width:44px !important; height:44px !important; min-width:44px !important; }
+  #kdWelcome .kd-welcome-brand .kd-brand-menu { width:28px !important; height:40px !important; }
+  #kdWelcome .kd-welcome-brand .kd-brand-location { gap:3px !important; padding-left:5px !important; font-size:7px !important; }
+}
+@media screen and (max-width: 599px) and (max-height: 760px) {
+  #kdWelcome .kd-welcome-brand { margin-bottom:145px !important; }
+}
+
+
+/* PERBAIKAN LOGO HEADER HP — hanya berlaku pada layar <= 599px.
+   Satu logo di kiri; nama dan lokasi di kanan. Elemen teks tidak memakai gambar logo. */
+@media screen and (max-width: 599px) {
+  #kdWelcome .kd-welcome-brand {
+    display: grid !important;
+    grid-template-columns: 58px minmax(0, 1fr) !important;
+    grid-template-rows: auto auto !important;
+    align-items: center !important;
+    justify-content: stretch !important;
+    column-gap: 11px !important;
+    row-gap: 4px !important;
+    min-height: 82px !important;
+    margin: 0 auto 14px !important;
+    padding: 9px 12px !important;
+    text-align: left !important;
+  }
+
+  /* Satu-satunya elemen yang menampilkan gambar logo. */
+  #kdWelcome .kd-welcome-brand .kd-brand-mark,
+  #kdWelcome .kd-welcome-brand > span:not(.kd-brand-pin) {
+    grid-column: 1 !important;
+    grid-row: 1 / span 2 !important;
+    display: grid !important;
+    width: 56px !important;
+    min-width: 56px !important;
+    height: 56px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+    border: 2px solid #ffd34e !important;
+    border-radius: 14px !important;
+    background: #071b35 url('./icon-192.png') center / cover no-repeat !important;
+    color: transparent !important;
+    font-size: 0 !important;
+    box-shadow: 0 0 9px rgba(255, 203, 57, .38) !important;
+    overflow: hidden !important;
+  }
+
+  #kdWelcome .kd-welcome-brand .kd-brand-title {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    display: flex !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 3px !important;
+    text-align: left !important;
+  }
+  #kdWelcome .kd-welcome-brand .kd-brand-title strong {
+    display: block !important;
+    color: #f5f8ff !important;
+    font-size: clamp(14px, 4vw, 18px) !important;
+    line-height: 1.05 !important;
+    font-weight: 900 !important;
+    white-space: nowrap !important;
+  }
+  #kdWelcome .kd-welcome-brand .kd-brand-title small {
+    display: inline-block !important;
+    width: auto !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 3px 6px !important;
+    border: 0 !important;
+    border-radius: 20px !important;
+    background: linear-gradient(90deg, #ffe36b, #ffb91f) !important;
+    color: #111827 !important;
+    font-size: clamp(6px, 1.7vw, 8px) !important;
+    line-height: 1.1 !important;
+    letter-spacing: 0 !important;
+    white-space: nowrap !important;
+  }
+
+  #kdWelcome .kd-welcome-brand .kd-brand-location {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    display: block !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: none !important;
+    color: #f6f9ff !important;
+    text-align: left !important;
+    font-size: clamp(7px, 2vw, 9px) !important;
+    line-height: 1.25 !important;
+    font-weight: 800 !important;
+    white-space: normal !important;
+  }
+
+  /* Hilangkan pin dan reset semua gaya kotak-logo pada teks alamat. */
+  #kdWelcome .kd-welcome-brand .kd-brand-pin {
+    display: none !important;
+    width: auto !important;
+    height: auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    background: none !important;
+  }
+  #kdWelcome .kd-welcome-brand .kd-brand-address {
+    display: inline !important;
+    flex: none !important;
+    width: auto !important;
+    min-width: 0 !important;
+    height: auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+    color: inherit !important;
+    font-size: inherit !important;
+    line-height: inherit !important;
+    font-weight: inherit !important;
+  }
+  #kdWelcome .kd-welcome-brand .kd-brand-menu { display: none !important; }
+
+  /* Kompatibilitas bila halaman masih memakai markup header versi lama. */
+  #kdWelcome .kd-welcome-brand > small {
+    grid-column: 2 !important;
+    grid-row: 1 / span 2 !important;
+    display: block !important;
+    min-width: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+    color: #eaf7ff !important;
+    text-align: left !important;
+    font-size: 9px !important;
+    line-height: 1.45 !important;
+    letter-spacing: .25px !important;
+    white-space: normal !important;
+  }
+  #kdWelcome .kd-welcome-brand > small::before {
+    content: 'KAS DERMAGA';
+    display: block;
+    margin-bottom: 4px;
+    color: #ffd45f;
+    font: 900 16px/1.1 Manrope, 'DM Sans', sans-serif;
+  }
 }
