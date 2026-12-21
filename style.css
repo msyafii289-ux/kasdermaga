@@ -1101,3 +1101,54 @@ button:disabled { opacity: .55; cursor: not-allowed; }
     font: 900 16px/1.1 Manrope, 'DM Sans', sans-serif;
   }
 }
+
+/* KAS DERMAGA — PENYESUAIAN DESAIN MOBILE MENGIKUTI GAMBAR ACUAN
+   CSS saja; struktur HTML, JavaScript, data, dan layout desktop tidak diubah. */
+@media screen and (max-width:599px){
+  #kdWelcome{background:#031a35;padding:12px 14px max(18px,env(safe-area-inset-bottom))!important;align-items:start!important;}
+  #kdWelcome .kd-welcome-video{object-fit:cover!important;object-position:center center!important;}
+  #kdWelcome .kd-welcome-shade{background:linear-gradient(180deg,rgba(2,14,32,.18) 0%,rgba(2,15,35,.28) 22%,rgba(2,17,39,.88) 46%,#031a35 100%)!important;}
+  #kdWelcome .kd-welcome-content{width:100%!important;max-width:560px!important;max-height:100%!important;overflow-y:auto!important;overflow-x:hidden!important;padding:10px 0 22px!important;text-align:center!important;scrollbar-width:none!important;}
+  #kdWelcome .kd-welcome-content::-webkit-scrollbar{display:none!important;}
+  #kdWelcome .kd-welcome-brand{width:100%!important;min-height:102px!important;height:auto!important;margin:0 auto 238px!important;padding:9px 12px!important;display:grid!important;grid-template-columns:105px minmax(0,1fr) 40px!important;grid-template-rows:1fr!important;align-items:center!important;gap:10px!important;text-align:left!important;border:3px solid #16dfff!important;border-right-color:#e52bff!important;border-radius:38px!important;background:rgba(3,22,48,.94)!important;box-shadow:0 0 10px #00dfff,0 0 23px rgba(0,213,255,.45),inset 0 0 12px rgba(0,210,255,.12)!important;}
+  #kdWelcome .kd-brand-mark{grid-column:1!important;grid-row:1!important;width:88px!important;height:78px!important;min-width:0!important;margin:0!important;border:0!important;border-radius:50%!important;background:transparent url('./icon-192.png') center/contain no-repeat!important;color:transparent!important;font-size:0!important;box-shadow:none!important;}
+  #kdWelcome .kd-brand-title{grid-column:2!important;grid-row:1!important;display:flex!important;min-width:0!important;flex-direction:column!important;align-items:flex-start!important;gap:6px!important;margin:0!important;padding:0!important;text-align:left!important;}
+  #kdWelcome .kd-brand-title strong{font-family:Manrope,'DM Sans',sans-serif!important;font-size:clamp(16px,5vw,25px)!important;font-style:italic!important;font-weight:900!important;letter-spacing:-.5px!important;line-height:1!important;color:#f7f8ff!important;white-space:nowrap!important;text-shadow:0 2px 3px #000!important;}
+  #kdWelcome .kd-brand-title small{display:inline-block!important;width:auto!important;margin:0!important;padding:5px 10px!important;border:0!important;border-radius:20px!important;background:linear-gradient(90deg,#ffe66a,#ffb51d)!important;color:#111!important;font-size:clamp(7px,2.2vw,11px)!important;font-weight:900!important;letter-spacing:0!important;line-height:1!important;white-space:nowrap!important;}
+  #kdWelcome .kd-brand-location{grid-column:2!important;grid-row:1!important;display:flex!important;align-self:end!important;min-width:0!important;gap:5px!important;margin:0 0 2px!important;padding:0!important;border:0!important;background:none!important;color:#fff!important;font-size:0!important;}
+  #kdWelcome .kd-brand-pin{display:none!important;}
+  #kdWelcome .kd-brand-address{display:none!important;}
+  #kdWelcome .kd-brand-menu{grid-column:3!important;grid-row:1!important;display:flex!important;width:40px!important;height:58px!important;align-self:center!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:7px!important;margin:0!important;padding:0!important;border:2px solid #4f83b8!important;border-radius:14px!important;background:#061d3b!important;}
+  #kdWelcome .kd-brand-menu i{display:block!important;width:27px!important;height:3px!important;border:0!important;border-radius:3px!important;background:#fff!important;}
+  #kdWelcome .kd-welcome-eyebrow{width:90%!important;margin:0 auto 25px!important;padding:12px 10px!important;border:3px solid #00dfff!important;border-right-color:#ed20e8!important;border-radius:4px 24px 4px 24px!important;background:rgba(2,20,44,.9)!important;color:#fff!important;font-size:clamp(11px,3.5vw,17px)!important;font-weight:900!important;letter-spacing:.1px!important;line-height:1.25!important;box-shadow:0 0 10px #00dfff,0 0 15px #ed20e8!important;}
+  #kdWelcome .kd-welcome-content h1,#kdWelcome .kd-welcome-subtitle{display:none!important;}
+  #kdWelcome .kd-current-duty{width:96%!important;max-width:none!important;min-height:190px!important;position:relative!important;box-sizing:border-box!important;margin:0 auto 20px!important;padding:20px 14px 17px 31%!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:8px!important;text-align:left!important;border:3px solid #08dfff!important;border-right-color:#f021e7!important;border-radius:34px!important;background:linear-gradient(110deg,rgba(3,27,57,.97),rgba(5,17,49,.95) 65%,rgba(54,4,64,.9))!important;box-shadow:0 0 12px #00dfff,0 0 18px rgba(255,0,220,.5),inset 0 0 14px rgba(0,220,255,.15)!important;}
+  #kdWelcome .kd-current-duty:before{content:'🕌';position:absolute;left:5%;top:50%;transform:translateY(-50%);width:23%;font-size:clamp(54px,17vw,95px);line-height:1;text-align:center;filter:drop-shadow(0 0 8px rgba(255,211,70,.45));}
+  #kdWelcome .kd-current-duty-kicker{color:#f5f7ff!important;font-size:clamp(12px,3.6vw,17px)!important;font-weight:800!important;letter-spacing:0!important;line-height:1.25!important;}
+  #kdWelcome .kd-current-duty-name{color:#ffd52d!important;font-size:clamp(21px,6vw,34px)!important;font-weight:900!important;font-style:italic!important;line-height:1.1!important;}
+  #kdWelcome .kd-current-duty-date{color:#f5f7ff!important;font-size:clamp(11px,3.5vw,17px)!important;line-height:1.35!important;}
+  #kdWelcome .kd-current-duty-status{color:#ffd52d!important;font-size:11px!important;font-weight:800!important;}
+  #kdWelcome .kd-ramadan{width:96%!important;max-width:none!important;box-sizing:border-box!important;margin:0 auto 20px!important;padding:16px 12px 13px!important;border:3px solid #08dfff!important;border-right-color:#f021e7!important;border-radius:30px!important;background:linear-gradient(110deg,rgba(3,27,57,.97),rgba(5,17,49,.95) 65%,rgba(54,4,64,.9))!important;box-shadow:0 0 12px #00dfff,0 0 18px rgba(255,0,220,.45)!important;}
+  #kdWelcome .kd-ramadan-label{display:block!important;color:#fff!important;font-size:clamp(13px,4vw,19px)!important;line-height:1.3!important;letter-spacing:0!important;}
+  #kdWelcome .kd-countdown{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:7px!important;margin:14px 0 8px!important;}
+  #kdWelcome .kd-countdown div{min-width:0!important;padding:8px 2px!important;border:3px solid #06dfff!important;border-right-color:#e52bff!important;border-radius:18px!important;background:rgba(3,26,55,.94)!important;box-shadow:0 0 8px rgba(0,220,255,.5)!important;}
+  #kdWelcome .kd-countdown b{font-size:clamp(23px,7vw,39px)!important;line-height:1.15!important;color:#fff!important;}
+  #kdWelcome .kd-countdown small{font-size:clamp(8px,2.7vw,13px)!important;color:#fff!important;letter-spacing:0!important;font-weight:800!important;}
+  #kdWelcome .kd-ramadan-note{font-size:clamp(9px,2.8vw,13px)!important;color:#f5f7ff!important;line-height:1.4!important;}
+  #kdWelcome .kd-welcome-actions{width:94%!important;max-width:none!important;margin:0 auto!important;display:grid!important;grid-template-columns:1fr!important;gap:13px!important;}
+  #kdWelcome .kd-welcome-actions .kd-enter{width:100%!important;min-height:76px!important;padding:15px 18px!important;border:3px solid #ffe45b!important;border-radius:45px!important;background:linear-gradient(100deg,#ffcf18,#ffec38,#f6b900)!important;color:#080b12!important;font-size:clamp(19px,5.8vw,29px)!important;font-weight:900!important;font-style:italic!important;box-shadow:0 0 10px #ffd52a,0 0 18px rgba(255,206,20,.4)!important;}
+  #kdWelcome .kd-welcome-actions .kd-download-app{width:100%!important;min-height:70px!important;padding:14px 12px!important;border:3px solid #12dfff!important;border-right-color:#ec35e9!important;border-radius:38px!important;background:linear-gradient(100deg,#bdeaff,#e8f8ff,#9dd6ff)!important;color:#050b14!important;font-size:clamp(15px,4.7vw,23px)!important;font-weight:900!important;font-style:italic!important;box-shadow:0 0 12px #00dfff,0 0 14px #e52bff!important;}
+  #kdWelcome .kd-install-note{max-width:100%!important;margin:0 auto 4px!important;color:#f5f7ff!important;font-size:clamp(11px,3.4vw,15px)!important;line-height:1.45!important;}
+  #kdWelcome .kd-about-open{width:94%!important;min-height:62px!important;margin:13px auto 17px!important;padding:12px 14px!important;border:3px solid #0bdfff!important;border-right-color:#e52bff!important;border-radius:40px!important;background:rgba(3,24,52,.95)!important;color:#fff!important;font-size:clamp(15px,4.5vw,22px)!important;font-weight:900!important;text-transform:uppercase!important;box-shadow:0 0 12px #00dfff,0 0 13px #e52bff!important;}
+  #kdWelcome .kd-anti-gambling{width:94%!important;max-width:none!important;margin:0 auto!important;padding:15px 12px!important;gap:5px!important;border:3px solid #ff4669!important;border-radius:27px!important;background:linear-gradient(110deg,#9d092d,#ec123c)!important;box-shadow:0 0 12px #ff315e,0 0 20px rgba(255,20,65,.45)!important;text-align:center!important;}
+  #kdWelcome .kd-anti-gambling strong{font-size:clamp(17px,5vw,24px)!important;color:#fff!important;}
+  #kdWelcome .kd-anti-gambling span{font-size:clamp(11px,3.5vw,16px)!important;color:#fff!important;line-height:1.45!important;}
+  #kdWelcome .kd-powered{margin:20px auto 8px!important;color:#fff!important;font-size:clamp(13px,4vw,19px)!important;font-style:italic!important;letter-spacing:0!important;text-shadow:0 0 8px #00dfff!important;}
+}
+@media screen and (max-width:380px){
+ #kdWelcome{padding-left:9px!important;padding-right:9px!important;}
+ #kdWelcome .kd-welcome-brand{grid-template-columns:78px minmax(0,1fr) 34px!important;min-height:88px!important;margin-bottom:205px!important;padding:7px!important;gap:6px!important;}
+ #kdWelcome .kd-brand-mark{width:70px!important;height:66px!important;}
+ #kdWelcome .kd-brand-menu{width:34px!important;height:50px!important;}
+ #kdWelcome .kd-current-duty{padding-left:29%!important;min-height:165px!important;}
+}
