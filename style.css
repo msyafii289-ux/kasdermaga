@@ -1052,3 +1052,71 @@ button:disabled { opacity: .55; cursor: not-allowed; }
   #kdWelcome .kd-current-duty { padding: 15px 10px !important; }
   #kdWelcome .kd-countdown { gap: 4px !important; }
 }
+
+
+/* KAS DERMAGA — MOBILE POLISH 2026-12-21
+   Background statis, sentuhan tombol, dan transisi ringan.
+   Seluruh aturan dibatasi untuk layar HP; desktop tidak berubah. */
+@media screen and (max-width: 599px) {
+  #kdWelcome {
+    background-color: #03172d !important;
+    background-image: url("./dermaga-mobile-background.jpg") !important;
+    background-position: center center !important;
+    background-size: cover !important;
+    background-repeat: no-repeat !important;
+  }
+  /* Hilangkan video hanya pada HP; video desktop tetap berjalan seperti semula. */
+  #kdWelcome .kd-welcome-slides {
+    display: none !important;
+  }
+  #kdWelcome .kd-welcome-shade {
+    background: linear-gradient(180deg,
+      rgba(2, 13, 31, .18) 0%,
+      rgba(2, 15, 33, .36) 28%,
+      rgba(2, 15, 33, .84) 58%,
+      #03172d 100%) !important;
+  }
+
+  /* Animasi masuk yang ringan dan tidak mengubah tata letak. */
+  #kdWelcome .kd-welcome-content {
+    animation: kdMobileWelcomeIn .55s ease-out both;
+  }
+  #kdWelcome .kd-current-duty,
+  #kdWelcome .kd-ramadan,
+  #kdWelcome .kd-welcome-actions,
+  #kdWelcome .kd-about-open,
+  #kdWelcome .kd-anti-gambling {
+    transition: transform .18s ease, box-shadow .2s ease, filter .2s ease;
+  }
+
+  /* Efek tekan untuk tombol utama dan tombol tentang situs. */
+  #kdWelcome .kd-welcome-actions button,
+  #kdWelcome .kd-about-open {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    transition: transform .12s ease, filter .12s ease, box-shadow .12s ease;
+  }
+  #kdWelcome .kd-welcome-actions button:active,
+  #kdWelcome .kd-about-open:active {
+    transform: scale(.97);
+    filter: brightness(.94);
+    box-shadow: 0 2px 7px rgba(0,0,0,.25) !important;
+  }
+}
+
+@keyframes kdMobileWelcomeIn {
+  from { opacity: 0; transform: translateY(9px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 599px) and (prefers-reduced-motion: reduce) {
+  #kdWelcome .kd-welcome-content { animation: none !important; }
+  #kdWelcome .kd-current-duty,
+  #kdWelcome .kd-ramadan,
+  #kdWelcome .kd-welcome-actions,
+  #kdWelcome .kd-about-open,
+  #kdWelcome .kd-anti-gambling,
+  #kdWelcome .kd-welcome-actions button {
+    transition: none !important;
+  }
+}
